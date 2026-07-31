@@ -1,0 +1,34 @@
+# Web
+Flask>=3.0,<4.0
+python-dotenv>=1.0
+
+# Supabase (auth now; postgres + pgvector for the graph layer later).
+# Pulls in gotrue/postgrest/storage clients.
+supabase>=2.4,<3.0
+
+# Supabase Postgres driver. Not used by auth — the knowledge graph (F2) needs
+# it for recursive-CTE traversal, which the REST client can't express.
+#
+# `pool` is not optional in practice. Opening a connection to the Supabase
+# session pooler measured at ~2.1s from here, against ~0.3s for a query, so a
+# page that opened five connections spent ten seconds doing two seconds of work.
+psycopg[binary,pool]>=3.1
+
+# Direct HTTP for the OpenAI embeddings, Anthropic messages, and GitHub APIs.
+# Deliberately no vendor SDKs: three providers behind one client library each is
+# three dependencies to keep current, and the wire format is the part that has
+# to be exact anyway.
+httpx>=0.27
+
+# PDF text extraction for uploads. Optional at runtime — the upload connector
+# degrades to a clear "export it as DOCX" message when it is absent — but
+# transcripts, certificates and reports are overwhelmingly PDFs, so it matters
+# most for exactly the non-technical users the upload path exists to serve.
+pypdf>=4.0
+
+# Dev
+pytest>=8.0
+
+# Contract validation — the JSON Schemas in packages/contracts are the only
+# definition of the shapes agents produce.
+jsonschema>=4.20

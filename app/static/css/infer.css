@@ -1,0 +1,1414 @@
+/* =============================================================================
+   Skill Inference — the conversation, and the derivation beside it.
+
+   Inherits every token from app.css. Two rules from that file matter most here
+   and are held to deliberately:
+
+     hatch means DERIVED. Inferred nodes in the tree are hatched for exactly the
+     reason inferred skill bars on the You page are: it reads as "computed, not
+     observed" without introducing a colour.
+
+     white is the only accent. A refused branch is not red. It is dashed, dimmed
+     and struck — the graph declining to stand behind something is a statement
+     about confidence, and confidence is what the greyscale already encodes.
+   ========================================================================== */
+
+/* The page does not scroll; the three columns do. A chat that scrolls the whole
+   document loses the composer off the bottom the moment an answer is long. */
+.body--fixed { overflow: hidden; }
+.shell--tall { height: 100vh; min-height: 0; }
+
+/* Three columns: the derivation, the grip, the conversation.
+   The 208px threads rail that used to open this row is gone — it spent
+   permanent width answering "what else have I asked?", a question asked
+   occasionally and read for two seconds. It lives in a menu in the chat header
+   now, so the width went to the two things that are always being read.
+
+   `--tree-w` is the single source of truth for the split. The drag handle, the
+   ⤢ preset and the stored preference all write that one property, so there is
+   no second definition of "how wide is the tree" to drift out of step. */
+.inf {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  --tree-w: 46vw;
+  grid-template-columns: minmax(360px, var(--tree-w)) 6px minmax(0, 1fr);
+
+  /* The reading column, declared once. The conversation and the composer under
+     it have to agree on this to the pixel — a composer even slightly wider than
+     the messages above it reads as a misalignment rather than as a wider box,
+     and two hard-coded 720s will not survive the first person who changes one. */
+  --measure: 720px;
+}
+
+/* The ⤢ preset. A class rather than a second grid definition, so it and the
+   drag handle are the same mechanism — see `--tree-w` above. */
+.inf--wide { --tree-w: 64vw; }
+
+/* --- the grip ------------------------------------------------------------- */
+
+.inf__grip {
+  position: relative;
+  cursor: col-resize;
+  background: transparent;
+  /* Touch devices: stop the browser claiming the horizontal drag for a scroll
+     gesture before the pointer handler ever sees it. */
+  touch-action: none;
+}
+/* The hairline the panel used to draw itself, moved into the grip so the thing
+   you grab and the line you aim at are the same object. */
+.inf__grip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1px;
+  background: var(--border);
+  transition: background 0.12s ease, box-shadow 0.12s ease;
+}
+.inf__grip:hover::before,
+.inf__grip:focus-visible::before,
+.inf__grip.is-dragging::before {
+  background: var(--border-bright);
+  box-shadow: 0 0 0 1px var(--border-bright);
+}
+.inf__grip:focus { outline: none; }
+
+/* While dragging: the whole window keeps the resize cursor and stops selecting
+   text, so a fast drag that outruns the 6px handle still behaves. */
+body.is-resizing { cursor: col-resize; user-select: none; }
+body.is-resizing * { cursor: col-resize !important; }
+
+/* =============================================================================
+   Colour, and the argument for it.
+
+   app.css opens with "monochrome, white as the only accent", and that rule is
+   right for everything it was written about: a skill bar, a tier, a refusal —
+   all confidence, and greyscale already encodes confidence perfectly.
+
+   Market Intelligence introduces the one thing greyscale genuinely cannot say.
+   A finding here carries TWO independent facts at once — is the market moving
+   toward this or away from it, and do you already have it — and a reader scans
+   thirty of them looking for the intersection. Rendering both in grey means
+   reading every row; the eye cannot do that job without hue.
+
+   So: four hues, each bound to one fact, all desaturated to sit in a near-black
+   terminal without glowing. Nothing decorative is coloured. The hue is the
+   datum, and if a value is unknown it stays grey.
+
+   Also carried on a second channel throughout — a glyph, a border style, a
+   word — because roughly one in twelve men cannot separate the up/down pair,
+   and a chart that fails for them is a chart that fails.
+   ========================================================================== */
+:root {
+  --up: #6fbf9a;        /* rising, held, provable — motion toward you */
+  --down: #c9a06b;      /* declining — motion away */
+  --miss: #cf8b8b;      /* wanted and absent — the gap itself */
+  --must: #fafafa;      /* treated as a requirement — the existing accent */
+}
+
+.grow { flex: 1; }
+
+/* --- threads, as a menu --------------------------------------------------- */
+
+.threads { position: relative; flex-shrink: 0; }
+.threads__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+.threads__btn:hover, .threads.is-open .threads__btn {
+  color: #fff;
+  border-color: var(--border-bright);
+}
+.threads__caret { font-size: 0.5rem; }
+.threads.is-open .threads__caret { transform: rotate(180deg); }
+
+.threads__menu {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 20;
+  width: min(20rem, 70vw);
+  max-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-bright);
+  background: #0b0b0b;
+}
+.threads__new {
+  margin: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  text-align: left;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.threads__new:hover { background: var(--white); color: #0a0a0a; border-color: var(--white); }
+.threads__list { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--border); }
+.inf__threads-empty { padding: 0.6rem 0.85rem; font-size: 0.7rem; color: var(--text-muted); }
+.inf__thread {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.73rem;
+  text-align: left;
+  cursor: pointer;
+}
+.inf__thread:hover { background: var(--surface-2); color: #fff; }
+.inf__thread.is-active { border-left-color: var(--white); background: var(--surface-2); color: #fff; }
+.inf__thread-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inf__thread-meta { flex-shrink: 0; font-size: 0.64rem; color: var(--text-muted); }
+/* Which machine last spoke in this thread. Absent on a thread nobody has
+   answered in yet, and absent on skill inference — badging the default would
+   put a mark on every row and mark nothing. */
+.inf__thread-mode {
+  flex-shrink: 0;
+  font-size: 0.54rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0 0.22rem;
+}
+
+/* --- centre: the conversation --------------------------------------------- */
+
+.inf__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+.inf__head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+.inf__title { font-family: var(--font-heading); font-size: 0.95rem; color: #fff; }
+.inf__title::before { content: "✦ "; color: var(--text-muted); }
+.inf__sub { font-size: 0.74rem; color: var(--text-muted); }
+.inf__chip {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border-strong);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--text-dim);
+}
+.inf__chip--refused { border-color: var(--border-bright); color: var(--white); }
+.inf__chip--refused::before { content: "⊘ "; }
+.inf__chip--insufficient { color: var(--text-muted); border-style: dashed; }
+
+.inf__stream {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.6rem 1.2rem 2.4rem;
+  display: flex;
+  flex-direction: column;
+
+  /* Reserve the scrollbar on BOTH edges, always. A scrolling column that only
+     gutters the right takes its width from one side, so the centred measure
+     inside it shifts left by the scrollbar width the moment the conversation
+     grows past one screen — and shifts back when a thread is cleared. Content
+     that moves when nothing was resized reads as a rendering fault. */
+  scrollbar-gutter: stable both-edges;
+}
+.inf__stream > * { width: min(100%, var(--measure)); margin-inline: auto; flex-shrink: 0; }
+
+/* --- hero ----------------------------------------------------------------- */
+
+/* `margin: auto` — not `auto 0`.
+   The shorthand set the inline margins to zero, and because it is written after
+   `.inf__stream > *` at equal specificity it won: the hero alone opted out of
+   the centred measure and sat flush against the left edge of a column that is
+   ~1100px wide on a large screen, while every message below it centred at 720.
+   Its own `text-align: center` is what hid the cause — the text looked centred
+   inside a box that was not. */
+.inf__hero { margin: auto; padding: 1rem 0 2rem; text-align: center; }
+.inf__hero-title {
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.55rem;
+  color: #fff;
+  line-height: 1.25;
+}
+.inf__hero-sub {
+  margin: 0.9rem auto 0;
+  max-width: 52ch;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+.inf__hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+.inf__hero-chip {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.71rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.inf__hero-chip:hover { color: #fff; border-color: var(--border-bright); background: var(--surface-2); }
+.inf__hero-hint {
+  margin: 1.9rem auto 0;
+  max-width: 58ch;
+  font-size: 0.68rem;
+  line-height: 1.85;
+  color: var(--text-muted);
+}
+.inf__hero-hint b { color: var(--text-dim); font-weight: 500; }
+
+/* --- messages ------------------------------------------------------------- */
+
+.msg { margin-bottom: 1.5rem; }
+
+.msg--user {
+  padding: 0.7rem 0.95rem;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--border-bright);
+  background: var(--surface);
+  /* Same voice as the answer it provoked. A question in one typeface and its
+     answer in another reads as two systems talking past each other. */
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: var(--text);
+  word-break: break-word;
+}
+/* `pre-wrap` sits on the text, not on the bubble. On the bubble it also applied
+   between the child elements, so the whitespace separating the text from the
+   attachment chips rendered as a blank line inside the box. */
+.msg__user-text { white-space: pre-wrap; }
+/* The documents that were sent with this turn. Read-only here — the chips in
+   the composer can be removed, these are what was actually sent. */
+.msg__docs { padding: 0.5rem 0 0; }
+.msg__docs .doc { background: transparent; border-color: var(--border); }
+
+/* The pipeline, live. Collapsed once the answer lands — it is evidence the
+   work happened, not something to read every time. */
+.msg__work { margin-bottom: 0.5rem; }
+.msg__work-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.msg__work-head:hover { color: var(--text-dim); }
+.msg__work-head .tri { font-size: 0.55rem; transition: transform 0.15s ease; }
+/* Relabelled from "working" to "how this was worked out" once the answer lands:
+   the same block is a progress indicator first and an audit trail after. */
+.msg__work-label { letter-spacing: 0.04em; }
+.msg__work.is-open .msg__work-head .tri { transform: rotate(90deg); }
+.msg__work-body {
+  display: none;
+  margin-top: 0.35rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--border);
+}
+.msg__work.is-open .msg__work-body { display: block; }
+.msg__stage {
+  font-size: 0.7rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  padding: 0.05rem 0;
+}
+.msg__stage b { color: var(--text-dim); font-weight: 500; }
+.msg__stage--live b { color: #fff; }
+
+/* --- the reading surface, in Lora ----------------------------------------- */
+/* app.css reserves Lora for headings and says "never bold", because it looks
+   poor heavy. Both parts still hold here: the weights loaded are 400, 500 and
+   italic 400, so emphasis is 500 — the same medium the headings use — and never
+   600+. Nothing here asks for a weight that is not in the font file.
+   The size goes up and the measure stays put: a serif at the monospace's 0.85rem
+   sets noticeably smaller, and dropping below ~0.95rem is where Lora starts
+   losing its counters at this line height.
+   Everything that is machinery rather than prose — the stage log, the chips,
+   the board, the composer — stays in JetBrains Mono. */
+
+.msg__answer {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  line-height: 1.72;
+  color: var(--text);
+  letter-spacing: 0.004em;
+}
+.msg__answer > * + * { margin-top: 0.8rem; }
+.msg__answer strong { color: var(--white); font-weight: 500; }
+.msg__answer em { color: var(--text-dim); font-style: italic; }
+.msg__answer ul, .msg__answer ol { padding-left: 1.25rem; }
+.msg__answer li { margin-top: 0.35rem; }
+.msg__answer li::marker { color: var(--text-muted); font-family: var(--font-body); }
+/* The section labels stay monospace. They are structure, not prose, and a serif
+   at 0.68rem in all-caps with 0.16em tracking is unreadable. */
+.msg__answer h3 {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  margin-top: 1.4rem;
+}
+/* Code and citations are literal strings — a key, an identifier, a filename.
+   Setting those in a proportional serif makes them look like something you
+   could paraphrase. */
+.msg__answer code { color: var(--white); font-family: var(--font-body); }
+.msg__answer .cite { font-family: var(--font-body); }
+.msg__answer .board, .msg__answer .srcs { font-family: var(--font-body); }
+
+/* A wrapped continuation under a list item — the second line of "1. …" in a
+   ranked answer, which carries the reason that item sits where it does. */
+.msg__cont { display: inline-block; margin-top: 0.15rem; font-size: 0.78rem; color: var(--text-muted); }
+
+/* A citation. Clicking it highlights the node it points at in the tree —
+   which is the whole reason the two panels are on screen together. */
+.cite {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.32rem;
+  margin: 0 0.12rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  vertical-align: 1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.cite:hover, .cite.is-lit { color: #fff; border-color: var(--border-bright); }
+.cite--evidence::before { content: "▪"; margin-right: 0.28rem; color: var(--text-dim); }
+.cite--skill::before { content: "◇"; margin-right: 0.28rem; color: var(--text-dim); }
+.cite--cluster::before { content: "◈"; margin-right: 0.28rem; color: var(--text-dim); }
+.cite--artifact::before { content: "▤"; margin-right: 0.28rem; color: var(--text-dim); }
+
+.msg__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+  font-size: 0.63rem;
+  color: var(--text-muted);
+}
+.msg__tag { border: 1px solid var(--border); padding: 0.14rem 0.4rem; }
+.msg__tag--warn { border-color: var(--border-bright); color: var(--text-dim); }
+
+.msg__error {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--danger);
+  border-left-width: 2px;
+  font-size: 0.79rem;
+  color: #e08a8a;
+}
+
+/* --- the board: market findings and gaps ---------------------------------- */
+/* A table, not paragraphs. Each row carries four facts that a reader compares
+   ACROSS rows — trend, weight, demand, whether you hold it — and prose forces
+   them to be read one at a time in the order somebody else chose. */
+
+.board { margin: 0.9rem 0 0.2rem; border: 1px solid var(--border); }
+
+.board__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+.board__field { color: var(--text); }
+.board__field b { color: #fff; font-weight: 500; }
+.board__counts { margin-left: auto; display: flex; gap: 0.55rem; flex-shrink: 0; }
+.board__count { white-space: nowrap; }
+.board__count b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.board__count--held b { color: var(--up); }
+.board__count--gap b { color: var(--miss); }
+.board__count--rising b { color: var(--up); }
+
+.board__group {
+  padding: 0.4rem 0.7rem 0.15rem;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+.board__group:first-of-type { border-top: 0; }
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.2rem 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.row:hover { background: var(--surface); }
+.row__name { font-size: 0.78rem; color: var(--text); min-width: 0; }
+/* The one thing the market treats as a hard requirement reads as the one thing
+   in white — the same weight the rest of the product gives to an assertion. */
+.row--must .row__name { color: var(--must); }
+.row__chips { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; justify-content: flex-end; }
+.row__why {
+  grid-column: 1 / -1;
+  font-size: 0.68rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.row__proof {
+  grid-column: 1 / -1;
+  margin-top: 0.25rem;
+  padding-left: 0.55rem;
+  border-left: 1px solid var(--border-strong);
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+/* --- chips ---------------------------------------------------------------- */
+/* Every one carries its meaning twice: hue and a glyph or a word. Hue alone
+   fails for a red-green reader, and this is exactly the up/down pair that
+   fails for them. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.05rem 0.32rem;
+  border: 1px solid var(--border);
+  font-size: 0.6rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.chip--rising { color: var(--up); border-color: rgba(111, 191, 154, 0.4); }
+.chip--rising::before { content: "▲"; font-size: 0.55em; }
+.chip--declining { color: var(--down); border-color: rgba(201, 160, 107, 0.4); }
+.chip--declining::before { content: "▼"; font-size: 0.55em; }
+.chip--steady::before { content: "="; opacity: 0.7; }
+
+.chip--held { color: var(--up); border-color: rgba(111, 191, 154, 0.4); }
+.chip--held::before { content: "✓"; }
+/* Reached by the graph and declined. Dashed, exactly as a refused tree node is:
+   the graph got there and would not stand behind it. */
+.chip--near { color: var(--text-dim); border-style: dashed; border-color: var(--border-strong); }
+.chip--near::before { content: "~"; }
+.chip--absent { color: var(--miss); border-color: rgba(207, 139, 139, 0.4); }
+.chip--absent::before { content: "×"; }
+
+.chip--must { color: var(--must); border-color: var(--border-bright); }
+.chip--pay { color: var(--up); border-color: rgba(111, 191, 154, 0.35); }
+
+.chip--weekend { color: var(--up); border-color: rgba(111, 191, 154, 0.4); }
+.chip--months { color: var(--down); border-color: rgba(201, 160, 107, 0.4); }
+/* Not provable alone. Struck through, like a refused node — the product's
+   existing mark for "this exists and cannot be stood behind". */
+.chip--unprovable { color: var(--text-muted); border-style: dashed; text-decoration: line-through; }
+
+/* Demand: how consistently the sources asked for it. A bar because the value is
+   only ever read as a comparison against the rows above and below it. */
+.meter {
+  position: relative;
+  width: 34px; height: 4px;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+.meter > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text-dim);
+  width: var(--v, 0%);
+}
+.row--must .meter > i { background: var(--must); }
+
+/* --- sources -------------------------------------------------------------- */
+
+.srcs { margin-top: 0.7rem; border-top: 1px solid var(--border); padding-top: 0.5rem; }
+.srcs__label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+.srcs__list { display: flex; flex-direction: column; gap: 0.15rem; }
+.src {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.src:hover .src__title { color: #fff; text-decoration: underline; }
+.src__n { flex-shrink: 0; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.src__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.src__host { flex-shrink: 0; margin-left: auto; color: var(--text-muted); }
+
+/* An inline `[[source:3]]` in the prose. A link, because it points at a page on
+   the internet rather than at a node in the tree — the two citation namespaces
+   behave differently and have to look different. */
+.cite--source { border-style: solid; border-color: var(--border-strong); }
+.cite--source::before { content: "↗"; margin-right: 0.24rem; color: var(--text-dim); }
+.cite--source:hover { color: #fff; border-color: var(--border-bright); }
+
+/* --- composer ------------------------------------------------------------- */
+
+/* --- the spinner ---------------------------------------------------------- */
+/* Lives in the message, where the answer is going to appear. The gap it fills
+   is real: a reasoning model can take tens of seconds between "send" and the
+   first word, and an empty space for that long reads as a page that has
+   stopped rather than one that is working.
+
+   It is not decorative. The word is the pipeline stage that is genuinely
+   running, and the counter is the only thing that distinguishes slow from hung
+   — which is the actual question somebody is asking when they stare at it. */
+
+.msg__pending {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.3rem;
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+.msg__pending-word { color: var(--text); }
+.msg__pending-word::after {
+  content: "";
+  /* An ellipsis that arrives one dot at a time. Three steps, so it is legible
+     as counting rather than as a flicker. */
+  animation: msg-dots 1.4s steps(1) infinite;
+}
+@keyframes msg-dots {
+  0%   { content: "·"; }
+  33%  { content: "··"; }
+  66%  { content: "···"; }
+}
+.msg__pending-time {
+  font-size: 0.64rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* Past the point where the wait stops being ordinary, the counter says so in
+   words. A number that keeps climbing in silence is what makes people reload. */
+.msg__pending.is-slow .msg__pending-time { color: var(--text-dim); }
+.msg__pending[data-note]::after {
+  content: attr(data-note);
+  font-size: 0.64rem;
+  color: var(--text-muted);
+}
+
+.inf__composer { border-top: 1px solid var(--border); padding: 0.7rem 1.2rem 1rem; }
+/* Same measure, and no gutter of its own — it does not scroll. `both-edges`
+   above is what keeps these two aligned: it takes width off the stream
+   symmetrically, so the centre axis is unchanged and the composer needs to know
+   nothing about the scrollbar to sit directly under the messages. */
+.inf__composer-inner { width: min(100%, var(--measure)); margin-inline: auto; }
+/* The star carries the motion so nothing else has to. Same trick as the
+   wordmark caret: one moving thing on screen reads as alive, two read as busy.
+   Now used by `.msg__pending` — it moved out of the composer and into the
+   message, and there is still exactly one of it. */
+.inf__star {
+  width: 0.7rem; height: 0.7rem;
+  background: var(--white);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: inf-spin 2.4s linear infinite;
+}
+@keyframes inf-spin { to { transform: rotate(360deg); } }
+
+.inf__inputbox { border: 1px solid var(--border-strong); background: #0b0b0b; }
+.inf__inputbox:focus-within { border-color: var(--border-bright); }
+.inf__input {
+  display: block;
+  width: 100%;
+  max-height: 40vh;
+  padding: 0.75rem 0.85rem 0.45rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+}
+.inf__input::placeholder { color: #4a4a4a; }
+.inf__inputrow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.5rem 0.5rem 0.5rem;
+}
+.inf__hint { font-size: 0.63rem; color: var(--text-muted); }
+.inf__send {
+  width: 1.8rem; height: 1.8rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.inf__send:hover:not(:disabled) { background: var(--white); color: #0a0a0a; border-color: var(--white); }
+.inf__send:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.inf__iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem; height: 1.65rem;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.inf__iconbtn:hover { color: #fff; border-color: var(--border-bright); }
+.inf__iconbtn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* --- mode picker ---------------------------------------------------------- */
+/* A menu rather than a segmented rail. Five modes whose names carry their
+   meaning ("Market Intelligence", not "Market") do not fit a 720px row without
+   being abbreviated into things nobody can tell apart, and the blurb — which
+   corpus this mode reads — is the part that actually decides the choice. It
+   opens upward because it lives at the bottom of the screen. */
+
+.modepick { position: relative; flex-shrink: 0; }
+
+.modepick__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.24rem 0.45rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.modepick__btn:hover, .modepick.is-open .modepick__btn {
+  color: #fff;
+  border-color: var(--border-bright);
+}
+/* Solid = a mode that was chosen. Hollow = auto, which is the absence of one.
+   Same grammar as the tree: filled means asserted, and auto asserts nothing. */
+.modepick__dot {
+  width: 5px; height: 5px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-bright);
+  background: var(--white);
+}
+.modepick.is-auto .modepick__dot { background: transparent; }
+.modepick__caret { font-size: 0.5rem; color: var(--text-muted); }
+.modepick.is-open .modepick__caret { transform: rotate(180deg); }
+
+.modepick__menu {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 20;
+  width: min(21rem, 68vw);
+  max-height: 60vh;
+  overflow-y: auto;
+  border: 1px solid var(--border-bright);
+  background: #0b0b0b;
+}
+.modepick__item {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.modepick__item:last-child { border-bottom: 0; }
+.modepick__item:hover { background: var(--surface-2); color: #fff; }
+.modepick__item.is-active { border-left-color: var(--white); background: var(--surface-2); color: #fff; }
+.modepick__item-head { display: flex; align-items: baseline; gap: 0.45rem; }
+.modepick__item-label { font-size: 0.74rem; color: inherit; }
+.modepick__item-tag {
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--text-muted);
+}
+.modepick__item-blurb {
+  display: block;
+  margin-top: 0.22rem;
+  font-size: 0.63rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+/* Not disabled — a mode that is coming is worth reading about, and a control
+   the pointer refuses to acknowledge teaches nothing. Clicking one says what it
+   will do and leaves the current mode alone. */
+.modepick__item.is-soon .modepick__item-label { color: var(--text-muted); }
+.modepick__item-tag--soon {
+  border: 1px dashed var(--border-strong);
+  padding: 0 0.26rem;
+  letter-spacing: 0.1em;
+}
+
+/* --- attached documents --------------------------------------------------- */
+
+.inf__docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.55rem 0.6rem 0;
+}
+.doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 15rem;
+  padding: 0.2rem 0.28rem 0.2rem 0.4rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-size: 0.64rem;
+  color: var(--text-dim);
+}
+.doc--pending { border-style: dashed; color: var(--text-muted); }
+.doc--error { border-color: var(--danger); color: #e08a8a; }
+.doc__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc__kind { flex-shrink: 0; color: var(--text-muted); }
+.doc__drop {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  line-height: 1;
+  padding: 0 0.15rem;
+  cursor: pointer;
+}
+.doc__drop:hover { color: #fff; }
+
+/* Dropping a file anywhere over the conversation. The whole column is the
+   target because aiming at a 26px paperclip is not what anyone does with a file
+   already in their hand. */
+.inf__main.is-dropping { outline: 1px dashed var(--border-bright); outline-offset: -6px; }
+
+/* A citation pointing at an attached document rather than at the graph. Dashed,
+   because the border weight in this system encodes how checkable something is —
+   and a file somebody handed us in a chat is the least checkable thing here. */
+.cite--doc { border-style: dashed; }
+.cite--doc::before { content: "⎘"; margin-right: 0.28rem; color: var(--text-dim); }
+
+/* --- right: the derivation tree ------------------------------------------- */
+
+.inf__tree {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  /* No border of its own — the grip beside it draws that line, so the hairline
+     and the thing you drag are one object rather than two a pixel apart. */
+  background: var(--surface);
+}
+.inf__tree-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+.inf__tree-title { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--text-muted); }
+.inf__tree-btn {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  cursor: pointer;
+}
+.inf__tree-btn:hover:not(:disabled) { color: #fff; border-color: var(--border-bright); }
+.inf__tree-btn.is-on { color: #0a0a0a; background: var(--white); border-color: var(--white); }
+.inf__tree-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Full screen. Fixed rather than a grid change, so it does not have to fight
+   the three-column layout — and `#050505` to match the map on the You page,
+   which is the same gesture: the picture, and nothing else on top of it. */
+.inf__tree.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  border: 0;
+  background: #050505;
+}
+.inf__tree.is-full .inf__tree-canvas { background: #050505; }
+/* The conversation behind it must not scroll while it is up. */
+body.has-fulltree { overflow: hidden; }
+
+.inf__tree-canvas { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: grab; }
+.inf__tree-canvas.is-panning { cursor: grabbing; }
+/* Something is pinned: the background is now a target that means "clear it". */
+.inf__tree-canvas.is-pinned { cursor: default; }
+.inf__tree-canvas svg { width: 100%; height: 100%; display: block; }
+.inf__tree-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* --- edges ---------------------------------------------------------------- */
+/* Two link kinds, drawn differently because they mean different things: a left
+   link descends into something, a right link is the next sibling at the same
+   level. That is the left-child/right-sibling transform made visible. */
+
+.tedge {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  /* set per-edge by the script, since each path has its own length */
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--len);
+  animation: tedge-draw 0.44s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation-delay: var(--delay, 0s);
+}
+.tedge--sibling { stroke-dasharray: 2 3; stroke-dashoffset: 0; opacity: 0; animation: tedge-fade 0.4s ease forwards; }
+.tedge--refused { stroke: rgba(255, 255, 255, 0.16); }
+.tedge.is-lit { stroke: var(--white); stroke-width: 1.4; }
+
+@keyframes tedge-draw { to { stroke-dashoffset: 0; } }
+@keyframes tedge-fade { to { opacity: 0.55; } }
+
+/* --- nodes ---------------------------------------------------------------- */
+
+.tnode {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tnode-in 0.42s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+  animation-delay: var(--delay, 0s);
+  cursor: pointer;
+}
+@keyframes tnode-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tnode__box {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  /* A 1px hairline drawn at 0.64 scale is a 0.64px hairline, which the
+     rasteriser renders as a smear of 40%-alpha grey on a near-black panel —
+     i.e. as nothing. `non-scaling-stroke` keeps every border exactly one device
+     pixel at any zoom, which is what makes a fitted tree legible at all. */
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.15s ease, fill 0.15s ease;
+}
+.tnode__label {
+  fill: var(--text);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  dominant-baseline: middle;
+}
+.tnode__meta {
+  fill: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 8.5px;
+  dominant-baseline: middle;
+}
+
+.tnode--root .tnode__box { fill: var(--white); stroke: var(--white); }
+.tnode--root .tnode__label { fill: #0a0a0a; font-weight: 600; }
+.tnode--root .tnode__meta { fill: rgba(10, 10, 10, 0.62); }
+
+.tnode--cluster .tnode__box { fill: var(--surface-3); stroke: var(--border-bright); }
+.tnode--evidence .tnode__box { fill: var(--surface); }
+.tnode--artifact .tnode__box { fill: #0b0b0b; stroke: var(--border); }
+.tnode--artifact .tnode__label { fill: var(--text-dim); }
+.tnode--more .tnode__box { fill: transparent; stroke: var(--border); stroke-dasharray: 2 2; }
+.tnode--more .tnode__label { fill: var(--text-muted); }
+
+/* Hatched = derived. The one texture this design system allows, used for the
+   one thing it was introduced for. */
+.tnode--inferred .tnode__box { fill: url(#tree-hatch); }
+.tnode--inferred .tnode__label { fill: var(--white); }
+
+/* Refused: dimmed and struck through. Not red — see the file header. */
+.tnode--refused { opacity: 0.55; }
+.tnode--refused .tnode__box { stroke: rgba(255, 255, 255, 0.2); stroke-dasharray: 3 2; fill: transparent; }
+.tnode--refused .tnode__label { fill: var(--text-muted); text-decoration: line-through; }
+
+.tnode.is-lit .tnode__box { stroke: var(--white); stroke-width: 1.6; }
+.tnode.is-lit .tnode__label { fill: #fff; }
+
+/* The root is the one node drawn as white-on-dark rather than dark-on-white,
+   and the highlight rule above was erasing it. `.tnode.is-lit .tnode__label` is
+   three classes and `.tnode--root .tnode__label` is two, so lighting a node lit
+   the whole ancestor chain up to the root and turned the root's label white —
+   on a white box. It vanished, and it vanished *only* while hovering, which is
+   why it read as the box being empty rather than as a colour bug.
+
+   Restated at equal specificity plus a class, so the root keeps its own
+   contrast in every state it can be in. */
+.tnode--root.is-lit .tnode__label,
+.tnode--root .tnode__label { fill: #0a0a0a; }
+.tnode--root.is-lit .tnode__meta,
+.tnode--root .tnode__meta { fill: rgba(10, 10, 10, 0.62); }
+.tnode--root.is-lit .tnode__box { stroke: #fff; stroke-width: 2; }
+
+.tnode.is-dim { opacity: 0.22; }
+.tnode--root.is-dim { opacity: 0.4; }
+
+/* The traversal pulse: a mote that runs the tree in the order it was built,
+   after the drawing settles. It is the in-order walk the layout is derived
+   from, made literal. */
+.tpulse { fill: var(--white); opacity: 0; }
+.tpulse.is-on { animation: tpulse 0.5s ease-out forwards; }
+@keyframes tpulse {
+  0%   { opacity: 0.95; r: 2.6; }
+  100% { opacity: 0;    r: 7; }
+}
+
+/* --- tooltip -------------------------------------------------------------- */
+
+.ttip {
+  position: absolute;
+  z-index: 5;
+  max-width: 250px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-bright);
+  background: #0b0b0b;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  color: var(--text);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.ttip.is-on { opacity: 1; }
+.ttip__kind {
+  display: block;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+.ttip__detail { color: var(--text-dim); }
+.ttip__go { display: block; margin-top: 0.3rem; color: var(--text-muted); font-size: 0.6rem; }
+
+/* --- the pinned card ------------------------------------------------------ */
+/* What a hover tooltip cannot be: parked, readable at length, and clickable.
+   A node label is clipped to 23 characters and an evidence claim is a whole
+   sentence, so the full text has to live somewhere that does not vanish when
+   the pointer moves — and the link out of the page belongs here rather than on
+   the node, so that inspecting something is never a gamble on navigating away
+   from the answer you were reading. */
+
+.tcard {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 6;
+  width: min(21rem, calc(100% - 1.7rem));
+  padding: 0.7rem 0.8rem 0.75rem;
+  border: 1px solid var(--border-bright);
+  background: #0b0b0b;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.tcard.is-on { opacity: 1; transform: none; pointer-events: auto; }
+
+.tcard__close {
+  position: absolute;
+  top: 0.3rem; right: 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0.2rem;
+  cursor: pointer;
+}
+.tcard__close:hover { color: #fff; }
+
+.tcard__kind {
+  display: block;
+  padding-right: 1.2rem;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+.tcard__label {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #fff;
+  word-break: break-word;
+}
+.tcard__detail {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+  line-height: 1.65;
+  color: var(--text-dim);
+}
+.tcard__key {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+.tcard__go {
+  display: inline-block;
+  margin-top: 0.55rem;
+  padding: 0.22rem 0.45rem;
+  border: 1px solid var(--border-strong);
+  font-size: 0.66rem;
+  color: var(--text);
+}
+.tcard__go:hover { background: var(--white); color: #0a0a0a; border-color: var(--white); }
+
+/* --- legend --------------------------------------------------------------- */
+
+.inf__tree-foot { border-top: 1px solid var(--border); padding: 0.5rem 0.85rem 0.6rem; }
+.inf__legend { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.lg { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.6rem; color: var(--text-muted); }
+.lg i { display: inline-block; width: 12px; height: 8px; flex-shrink: 0; }
+.lg__solid { border-top: 1px solid var(--border-bright); height: 0 !important; }
+.lg__dash { border-top: 1px dashed var(--border-bright); height: 0 !important; }
+.lg__hatch { background: var(--hatch); border: 1px solid var(--border-strong); }
+.lg__cut { border: 1px dashed rgba(255, 255, 255, 0.25); }
+.inf__tree-note { margin-top: 0.35rem; font-size: 0.6rem; color: var(--text-muted); }
+
+/* --- narrow --------------------------------------------------------------- */
+/* Below this the three columns stop being three columns. The tree drops to a
+   fixed panel under the conversation rather than being hidden: it is half the
+   answer, and hiding it would leave the prose making claims with the working
+   removed. */
+
+@media (max-width: 1100px) {
+  /* Stacked, and the conversation goes on top. The grid order is reversed
+     relative to the source here on purpose: side by side the derivation leads,
+     but stacked it would push the thing you are typing into below the fold. */
+  .inf, .inf--wide {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) 38vh;
+  }
+  .inf__main { grid-row: 1; }
+  /* The grip goes with the split it divides. Left in place it would take a
+     grid row of its own and put a 6px empty band between the panels. */
+  .inf__grip { display: none; }
+  /* And the border comes back, because the grip was drawing it. */
+  .inf__tree { grid-row: 2; border-top: 1px solid var(--border); }
+  /* The hint is the first thing to go: the mode button and the paperclip both
+     say what they do, and the hint is the only item in that row that is purely
+     reassurance. */
+  .inf__hint { display: none; }
+  .modepick__menu { width: min(21rem, 86vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tedge, .tnode { animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
+  .tedge { stroke-dashoffset: 0; }
+  .tedge--sibling { opacity: 0.55; }
+  .tnode { opacity: 1; }
+  .inf__star { animation: none; }
+  .tpulse.is-on { animation: none; }
+  /* The dots stop moving; the word and the counter still say what is happening,
+     which is the part that was carrying the information anyway. */
+  .msg__pending-word::after { animation: none; content: "…"; }
+}
+
+/* =============================================================================
+   Compare — two professions, side by side.
+
+   Shares this stylesheet rather than getting its own: the tree, the chips, the
+   source list and the colour tokens are all defined above, and a second copy
+   would be a second place for the hatch to mean something slightly different.
+   ========================================================================== */
+
+.cmp {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  --tree-w: 46vw;
+  grid-template-columns: minmax(380px, var(--tree-w)) 6px minmax(0, 1fr);
+}
+
+.cmp__intro { max-width: 46rem; margin: auto 0; padding: 1rem 0 2rem; }
+
+.cmp__form { display: flex; gap: 0.5rem; margin-top: 1.6rem; }
+.cmp__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  background: #0b0b0b;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  outline: none;
+}
+.cmp__input:focus { border-color: var(--border-bright); }
+.cmp__input::placeholder { color: #4a4a4a; }
+.cmp__go {
+  flex-shrink: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.cmp__go:hover:not(:disabled) { background: var(--white); color: #0a0a0a; border-color: var(--white); }
+.cmp__go:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.cmp__asked {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+.cmp__working { margin-top: 0.9rem; }
+.cmp__working .msg__work-body {
+  display: block;
+  margin-top: 0.45rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--border);
+}
+
+/* --- the verdict ---------------------------------------------------------- */
+/* The one line on the page that is computed rather than asserted, so it gets
+   the weight — and the shared list under it is the check on it. */
+
+.cmp__verdict {
+  margin: 1rem 0 1.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--border-bright);
+  background: var(--surface);
+}
+.cmp__verdict--close { border-left-color: var(--up); }
+.cmp__verdict--adjacent { border-left-color: var(--text-dim); }
+.cmp__verdict--distant { border-left-color: var(--down); }
+.cmp__verdict--unrelated { border-left-color: var(--miss); }
+.cmp__verdict--unknown { border-left-style: dashed; }
+
+.cmp__verdict-head { display: flex; align-items: baseline; gap: 0.6rem; }
+.cmp__verdict-word {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+.cmp__verdict--close .cmp__verdict-word { color: var(--up); }
+.cmp__verdict--unrelated .cmp__verdict-word { color: var(--miss); }
+.cmp__verdict-num {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+.cmp__verdict-line {
+  margin-top: 0.45rem;
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--text);
+}
+.cmp__shared { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin-top: 0.7rem; }
+.cmp__shared-label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  margin-right: 0.2rem;
+}
+
+/* --- the two columns ------------------------------------------------------ */
+
+.cmp__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.4rem; }
+.cmp__col { min-width: 0; padding-top: 0.2rem; }
+.cmp__col + .cmp__col { border-left: 1px solid var(--border); padding-left: 1.4rem; }
+
+.cmp__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  font-size: 1.05rem;
+  color: #fff;
+}
+.cmp__tag {
+  font-family: var(--font-body);
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #0a0a0a;
+  background: var(--white);
+  padding: 0.05rem 0.28rem;
+}
+.cmp__summary {
+  margin-top: 0.4rem;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--text-dim);
+}
+
+.cmp__facts { margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.cmp__fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+}
+.cmp__fact-label {
+  flex-shrink: 0;
+  min-width: 4.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.58rem;
+  color: var(--text-muted);
+}
+.cmp__fact-value { color: var(--text); }
+.cmp__fact-value.chip--growing { color: var(--up); }
+.cmp__fact-value.chip--declining { color: var(--down); }
+.cmp__fact-note { flex-basis: 100%; padding-left: 4.75rem; color: var(--text-muted); font-size: 0.68rem; }
+
+.cmp__group {
+  margin-top: 1.2rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+}
+.cmp__skills { list-style: none; }
+.cmp__skill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.cmp__skill-name { font-size: 0.8rem; color: var(--text); }
+.cmp__skill-why {
+  flex-basis: 100%;
+  font-size: 0.68rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* --- the difference table ------------------------------------------------- */
+/* A difference is a statement about both at once. Two bullet lists would mean
+   holding one side in your head while you scroll the other. */
+
+.cmp__diffs { margin-top: 1.8rem; }
+.difftable { width: 100%; border-collapse: collapse; margin-top: 0.6rem; }
+.difftable th, .difftable td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+.difftable thead th {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--text-muted);
+  border-bottom-color: var(--border-strong);
+}
+.difftable tbody th {
+  width: 8.5rem;
+  font-weight: 400;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--text-muted);
+}
+.difftable td { color: var(--text-dim); font-family: var(--font-heading); font-size: 0.88rem; }
+.difftable tbody tr:hover td { color: var(--text); }
+/* Your own column, marked the way the header marks it. */
+.difftable td:nth-child(2) { color: var(--text); }
+
+@media (max-width: 1100px) {
+  .cmp {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) 38vh;
+  }
+  .cmp .inf__main { grid-row: 1; }
+  .cmp .inf__grip { display: none; }
+  .cmp .inf__tree { grid-row: 2; border-top: 1px solid var(--border); }
+  .cmp__cols { grid-template-columns: 1fr; }
+  .cmp__col + .cmp__col { border-left: 0; padding-left: 0; margin-top: 1.5rem; }
+}

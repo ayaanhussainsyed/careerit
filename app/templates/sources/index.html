@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Sources · CareerIT{% endblock %}
+
+{% block body %}
+<div class="shell">
+  {% with active = 'sources' %}{% include "_nav.html" %}{% endwith %}
+
+  <main class="page page--mid">
+    <h1 class="page__title">Sources</h1>
+    <p class="lede">Everything you've given us, and everything we got from it.</p>
+
+    {% include "sources/_wheel.html" %}
+
+    {# --- what came out of it --------------------------------------------- #}
+    {% if found %}
+    <section class="block">
+      <h2 class="block__title">What we found</h2>
+      <p class="block__sub">
+        {{ a.citable_count }} of these {{ found|length }} could be checked by
+        someone who doesn't know you.
+      </p>
+      <ul class="evidence">
+        {% for row in found %}
+        <li class="ev ev--{{ row.tier or 'none' }}">
+          <p class="ev__claim">{{ row.claim }}</p>
+          <div class="ev__skills">
+            {% for skill in row.skills or [] %}
+              <a class="tag tag--link" href="{{ url_for('profile.why', skill_key=skill.skill_key) }}">
+                {{ skill.skill_key|replace('skill:', '')|replace('-', ' ') }}
+              </a>
+            {% endfor %}
+          </div>
+          <div class="ev__foot">
+            {% with tier = row.tier %}{% include "_proof.html" %}{% endwith %}
+            <span class="ev__src">from {{ row.source_label }}</span>
+            {% if row.external_url %}
+              <a class="ev__url" href="{{ row.external_url }}" target="_blank" rel="noopener noreferrer">open &nearr;</a>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {# --- how to make the weak ones stick --------------------------------- #}
+    {% if a.unproven %}
+    <section class="block">
+      <h2 class="block__title">How to back these up</h2>
+      <ul class="unproven">
+        {% for claim in a.unproven[:6] %}
+        <li class="unproven__item">
+          <p class="unproven__claim">{{ claim.claim }}</p>
+          {% if claim.fixable_by %}
+            <p class="unproven__fix">
+              Add
+              {% for s in claim.fixable_by %}<a href="{{ url_for('sources.connect', kind=s.kind) }}">{{ s.label }}</a>{% if not loop.last %} or {% endif %}{% endfor %}
+              and this becomes checkable
+            </p>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if skipped %}
+    <details class="aside">
+      <summary>{{ skipped|length }} thing{{ '' if skipped|length == 1 else 's' }} we left out</summary>
+      <table class="skipped">
+        <tbody>
+          {% for row in skipped %}
+          <tr>
+            <td class="skipped__title">{{ row.title or '(untitled)' }}</td>
+            <td class="skipped__why">{{ row.stage_reason or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </details>
+    {% endif %}
+
+    <details class="aside">
+      <summary>What "checkable" means</summary>
+      <p>
+        Something is checkable when a stranger could confirm it without taking
+        your word: a commit that can't be edited afterwards, a reference somebody
+        else wrote, or a file whose own history backs up what it says.
+      </p>
+      <p>
+        Anything else stays on your profile but is kept out of anything a
+        recruiter would see. <a href="{{ url_for('sources.privacy') }}">What you've allowed &rarr;</a>
+      </p>
+    </details>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+/* =============================================================================
+   CareerIT landing — grid-canvas light, ambient code rain, serif hero.
+   Standalone page: the global reset is intentional, nothing here leaks into the
+   app shell (app.css owns that).
+   ========================================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    color: #fff;
+    font-family: 'Fraunces', 'Lora', serif;
+    font-optical-sizing: auto;
+    overflow: hidden;
+}
+
+#grid {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    cursor: default;
+}
+
+/* ---------- ambient code rain (side columns) ---------- */
+
+.code-rain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.code-rain__tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 240px;
+    font-family: 'JetBrains Mono', 'SF Mono', Menlo, ui-monospace, monospace;
+    font-size: 12px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.6);
+    white-space: pre;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+.code-rain__tile pre {
+    margin: 0;
+    padding: 0 14px;
+    font-family: inherit;
+    color: inherit;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 1.5rem;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hero__title {
+    font-family: 'Fraunces', 'Lora', serif;
+    font-optical-sizing: auto;
+    font-variation-settings: "opsz" 144;
+    font-weight: 300;
+    font-size: clamp(3.25rem, 11vw, 9rem);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: #fff;
+}
+
+.hero__tagline {
+    margin-top: 1.75rem;
+    font-family: 'Fraunces', 'Lora', serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-size: clamp(1rem, 1.35vw, 1.2rem);
+    line-height: 1.55;
+    max-width: 38rem;
+    color: #b8b8b8;
+}
+
+.hero__actions {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.1rem;
+    margin-top: 2.5rem;
+}
+
+.hero__cta {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.78rem 1.35rem;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    letter-spacing: 0.005em;
+    color: #0a0a0a;
+    background: #fff;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.35s ease, box-shadow 0.4s ease;
+}
+
+.hero__cta:hover,
+.hero__cta:focus-visible {
+    background: #f1f1f1;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.18);
+    outline: none;
+}
+
+.hero__cta-arrow {
+    display: inline-block;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+/* Returning users know where they are going; the quieter treatment keeps the
+   primary action unambiguous without hiding this one. */
+.hero__secondary {
+    pointer-events: auto;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.42);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.hero__secondary:hover,
+.hero__secondary:focus-visible {
+    color: rgba(255, 255, 255, 0.82);
+    border-bottom-color: rgba(255, 255, 255, 0.3);
+    outline: none;
+}
+
+.hero__cta:hover .hero__cta-arrow,
+.hero__cta:focus-visible .hero__cta-arrow {
+    transform: translateX(7px);
+}
+
+/* Respect the OS setting: kill the ambient motion, keep the page legible. */
+@media (prefers-reduced-motion: reduce) {
+    .code-rain { display: none; }
+    .hero__cta,
+    .hero__cta-arrow { transition: none; }
+}

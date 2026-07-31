@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "careerit/evidence.json",
+  "title": "Evidence",
+  "description": "One atomic, checkable claim derived from a single artifact. Deliberately generic across professions: an engineer's commit range and a nurse's ward-improvement project are the same shape, differing only in `kind` and `locus`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claim", "kind", "skills", "locus", "confidence"],
+  "properties": {
+    "claim": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 400,
+      "description": "What the person did, in their own domain's language. Every numeral in here must also appear in the source artifact's signals — the ingest-time attribution gate enforces this, so the model cannot introduce a figure."
+    },
+    "kind": {
+      "type": "string",
+      "description": "Evidence kind, drawn from the age band's vocabulary (coursework, class_project, work_project, publication, volunteering, ...). Validated against packages.ingest.profiles at write time rather than frozen here, so adding a band does not require a schema change.",
+      "minLength": 2,
+      "maxLength": 64
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill_key", "depth", "strength"],
+        "properties": {
+          "skill_key": {
+            "type": "string",
+            "pattern": "^skill:[a-z0-9][a-z0-9-]*$",
+            "description": "Canonical ontology key. Unresolvable keys are rejected, never invented."
+          },
+          "depth": {
+            "enum": ["exposed", "used", "built", "designed", "taught"],
+            "description": "How deeply the skill was exercised. The difference between attending a project and leading it, or importing a library and implementing the algorithm."
+          },
+          "strength": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "locus": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "description": "Where inside the artifact the claim is grounded. Must resolve: the writer rejects a locus pointing at something the artifact does not contain.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref"],
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "A file path, page number, section heading, ticket id, URL fragment, or timestamp range — whatever addresses a part of this artifact."
+          },
+          "detail": { "type": "string", "maxLength": 256 }
+        }
+      }
+    },
+    "metric_refs": {
+      "type": "array",
+      "maxItems": 12,
+      "description": "KEYS into the artifact's deterministic `signals`, never values. This is the structural reason an extraction cannot fabricate a number: the model selects which measured facts are relevant and never writes a figure.",
+      "items": { "type": "string", "minLength": 1, "maxLength": 64 }
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": { "type": ["string", "null"], "format": "date" },
+        "end": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "collaboration": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Scope of the work. Matters most for non-technical evidence, where 'led' vs 'contributed to' is the whole distinction.",
+      "properties": {
+        "role": { "enum": ["sole", "contributor", "lead", "coordinator", "advisor"] },
+        "team_size_ref": {
+          "type": "string",
+          "description": "A signals key, not a number — same rule as metric_refs."
+        }
+      }
+    },
+    "verifiable_by": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": ["test", "benchmark", "url", "citation", "credential_id", "attestation", "none"]
+        },
+        "detail": { "type": "string", "maxLength": 512 }
+      }
+    },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}

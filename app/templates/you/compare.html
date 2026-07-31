@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Compare · CareerIT{% endblock %}
+
+{% block head %}
+{# Shares the Inference stylesheet: the tree, the chips, the source list and the
+   colour tokens are all defined there, and a second copy of them would be a
+   second place for the hatch to mean something slightly different. #}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/infer.css') }}" />
+{% endblock %}
+
+{% block body_class %}body--fixed{% endblock %}
+
+{% block body %}
+<div class="shell shell--tall">
+  {% with active = 'you' %}{% include "_nav.html" %}{% endwith %}
+
+  <div class="cmp" id="cmp"
+       data-run-url="{{ url_for('you.compare_run') }}"
+       data-role="{{ field.role }}"
+       data-target="{{ target }}">
+
+    {# --- left: the tree ------------------------------------------------- #}
+    <aside class="inf__tree" id="cmp-tree">
+      <header class="inf__tree-head">
+        <span class="inf__tree-title">// how they relate</span>
+        <span class="grow"></span>
+        <button id="tree-out" class="inf__tree-btn" type="button" title="Zoom out">−</button>
+        <button id="tree-in" class="inf__tree-btn" type="button" title="Zoom in">+</button>
+        <button id="tree-fit" class="inf__tree-btn" type="button" title="Fit to view">fit</button>
+        <button id="tree-full" class="inf__tree-btn" type="button"
+                title="Full screen (Esc to leave)" aria-pressed="false">⛶</button>
+        <button id="tree-replay" class="inf__tree-btn" type="button" title="Draw it again">↻</button>
+      </header>
+
+      {% with empty = 'name a profession and the comparison draws itself here' %}
+        {% include "_tree.html" %}
+      {% endwith %}
+
+      <footer class="inf__tree-foot">
+        <div class="inf__legend">
+          <span class="lg"><i class="lg__solid"></i>descends into</span>
+          <span class="lg"><i class="lg__dash"></i>and also</span>
+          <span class="lg"><i class="lg__hatch"></i>you can prove it</span>
+          <span class="lg"><i class="lg__cut"></i>nothing shared</span>
+        </div>
+        <div class="inf__tree-note" id="tree-note"></div>
+      </footer>
+    </aside>
+
+    {# --- the split -------------------------------------------------------- #}
+    <div class="inf__grip" id="inf-grip" role="separator" tabindex="0"
+         aria-orientation="vertical" aria-label="Resize the panel"
+         aria-valuemin="0" aria-valuemax="100"
+         title="Drag to resize · ← → to nudge · double-click to reset"></div>
+
+    {# --- right: the reading ---------------------------------------------- #}
+    <section class="inf__main">
+      <header class="inf__head">
+        <a class="backlink" href="{{ url_for('you.index') }}">&larr; You</a>
+        <span class="inf__sub">/ compare two professions</span>
+        <span class="grow"></span>
+        <span id="cmp-verdict" class="inf__chip" hidden></span>
+      </header>
+
+      <div class="inf__stream" id="cmp-stream">
+        <div class="cmp__intro" id="cmp-intro">
+          <h1 class="inf__hero-title">
+            {% if field.role %}
+              You look like a <b>{{ field.role }}</b>.
+            {% else %}
+              We don't know your field yet.
+            {% endif %}
+          </h1>
+          <p class="inf__hero-sub">
+            {% if field.basis == 'graph' %}
+              Read from the {{ field.credited }} skill{{ '' if field.credited == 1 else 's' }}
+              your graph credits you with — not from anything you told us.
+              Compare it against anything and I'll work out whether the two are
+              actually related, using the same ontology that built your profile.
+            {% elif field.basis == 'profile' %}
+              That's what you told us at signup — nothing has been read into your
+              graph yet, so treat it lightly. Compare it anyway if you like.
+            {% else %}
+              Connect a source and this fills in. You can still compare two
+              professions; the "you can prove this" half will just be empty.
+            {% endif %}
+          </p>
+
+          <form class="cmp__form" id="cmp-form">
+            <label class="visually-hidden" for="cmp-input">Profession to compare against</label>
+            <input class="cmp__input" id="cmp-input" type="text" maxlength="80"
+                   autocomplete="off" value="{{ target }}"
+                   placeholder="Compare with… e.g. registered nurse, product manager" />
+            <button class="cmp__go" id="cmp-go" type="submit">compare →</button>
+          </form>
+
+          <div class="inf__hero-chips" id="cmp-suggest">
+            {% for s in ['registered nurse', 'product manager', 'data engineer',
+                         'teacher', 'financial analyst', 'ux designer'] %}
+              <button class="inf__hero-chip" type="button" data-q="{{ s }}">{{ s }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tree.js') }}"></script>
+<script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+{% endblock %}

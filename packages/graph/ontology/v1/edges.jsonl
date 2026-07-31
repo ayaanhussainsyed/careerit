@@ -1,0 +1,156 @@
+{"src":"skill:raft","dst":"skill:distributed-consensus","rel":"implies","weight":0.95,"note":"Raft IS a consensus protocol; implementing it necessarily exercises consensus."}
+{"src":"skill:paxos","dst":"skill:distributed-consensus","rel":"implies","weight":0.95,"note":"Same relation as Raft."}
+{"src":"skill:raft","dst":"skill:leader-election","rel":"implies","weight":0.9,"note":"Leader election is a required component of Raft, not an optional extra."}
+{"src":"skill:raft","dst":"skill:log-replication","rel":"implies","weight":0.9,"note":"Raft's whole purpose is a replicated log."}
+{"src":"skill:distributed-consensus","dst":"skill:failure-detection","rel":"implies","weight":0.75,"note":"Consensus is only meaningful under failure; detecting it is intrinsic."}
+{"src":"skill:log-replication","dst":"skill:delivery-guarantees","rel":"implies","weight":0.7,"note":"A replicated log forces reasoning about duplicate and lost entries."}
+{"src":"skill:kubernetes","dst":"skill:containers","rel":"implies","weight":0.9,"note":"Kubernetes orchestrates containers; you cannot operate it without them."}
+{"src":"skill:containers","dst":"skill:linux-namespaces","rel":"implies","weight":0.65,"note":"Containers ARE namespaces and cgroups; the depth of understanding varies, hence the lower weight."}
+{"src":"skill:kubernetes","dst":"skill:observability","rel":"implies","weight":0.5,"note":"Weak: you can run k8s without instrumenting it, so this only partially transfers."}
+{"src":"skill:incident-response","dst":"skill:observability","rel":"implies","weight":0.7,"note":"Responding to incidents requires reading telemetry."}
+{"src":"skill:data-modelling","dst":"skill:sql","rel":"implies","weight":0.6,"note":"Modelling is usually expressed in SQL, though not always."}
+{"src":"skill:experimental-design","dst":"skill:statistical-inference","rel":"implies","weight":0.85,"note":"Designing a valid experiment requires knowing how it will be analysed. This is the cross-domain analogue of Raft -> consensus."}
+{"src":"skill:experimental-design","dst":"skill:causal-reasoning","rel":"implies","weight":0.8,"note":"Randomisation exists to isolate cause; designing it exercises causal reasoning."}
+{"src":"skill:cohort-analysis","dst":"skill:statistical-inference","rel":"implies","weight":0.6,"note":"Comparing cohorts without inference is just arithmetic; doing it properly is not."}
+{"src":"skill:forecasting","dst":"skill:statistical-inference","rel":"implies","weight":0.7,"note":"A forecast without uncertainty is a guess."}
+{"src":"skill:funnel-optimisation","dst":"skill:experimental-design","rel":"implies","weight":0.8,"note":"Optimising a funnel credibly means running controlled tests."}
+{"src":"skill:funnel-optimisation","dst":"skill:data-visualisation","rel":"implies","weight":0.5,"note":"Weak: reporting is common but not intrinsic."}
+{"src":"skill:campaign-management","dst":"skill:audience-segmentation","rel":"implies","weight":0.75,"note":"Running a campaign requires deciding who it targets."}
+{"src":"skill:campaign-management","dst":"skill:budget-ownership","rel":"implies","weight":0.6,"note":"Media spend is a budget, though scope varies."}
+{"src":"skill:crm-operations","dst":"skill:audience-segmentation","rel":"implies","weight":0.7,"note":"CRM lifecycle work is segmentation applied."}
+{"src":"skill:unit-economics","dst":"skill:financial-statements","rel":"implies","weight":0.6,"note":"Unit economics are derived from statement lines."}
+{"src":"skill:financial-statements","dst":"skill:spreadsheet-modelling","rel":"implies","weight":0.7,"note":"Statement analysis in practice is modelling."}
+{"src":"skill:budget-ownership","dst":"skill:forecasting","rel":"implies","weight":0.65,"note":"Owning a budget requires projecting it."}
+{"src":"skill:care-planning","dst":"skill:patient-assessment","rel":"implies","weight":0.85,"note":"A care plan is built from an assessment; you cannot plan without assessing."}
+{"src":"skill:care-planning","dst":"skill:clinical-documentation","rel":"implies","weight":0.7,"note":"Care plans are documented artefacts."}
+{"src":"skill:medication-administration","dst":"skill:patient-assessment","rel":"implies","weight":0.6,"note":"Administering safely requires assessing the patient first."}
+{"src":"skill:patient-education","dst":"skill:patient-assessment","rel":"implies","weight":0.5,"note":"Weak: teaching well requires knowing the patient's baseline."}
+{"src":"skill:curriculum-design","dst":"skill:lesson-planning","rel":"implies","weight":0.85,"note":"A curriculum decomposes into lessons; designing one exercises the other."}
+{"src":"skill:curriculum-design","dst":"skill:formative-assessment","rel":"implies","weight":0.75,"note":"Curriculum without assessment has no feedback loop."}
+{"src":"skill:differentiation","dst":"skill:formative-assessment","rel":"implies","weight":0.8,"note":"You cannot differentiate without assessing where learners are."}
+{"src":"skill:lesson-planning","dst":"skill:classroom-management","rel":"implies","weight":0.5,"note":"Weak: planning helps management but does not entail it."}
+{"src":"skill:interaction-design","dst":"skill:prototyping","rel":"implies","weight":0.75,"note":"Interaction design is expressed through prototypes."}
+{"src":"skill:design-systems","dst":"skill:visual-design","rel":"implies","weight":0.8,"note":"A design system codifies visual decisions."}
+{"src":"skill:design-systems","dst":"skill:accessibility","rel":"implies","weight":0.6,"note":"Systems are where accessibility gets encoded, though many omit it."}
+{"src":"skill:user-research","dst":"skill:research-synthesis","rel":"implies","weight":0.8,"note":"Research is worthless unsynthesised."}
+{"src":"skill:user-research","dst":"skill:experimental-design","rel":"implies","weight":0.55,"note":"Weak: some user research is qualitative and non-experimental."}
+{"src":"skill:process-improvement","dst":"skill:stakeholder-management","rel":"implies","weight":0.7,"note":"Changing a process means changing what people do, which requires bringing them along."}
+{"src":"skill:process-improvement","dst":"skill:data-visualisation","rel":"implies","weight":0.5,"note":"Weak: before/after measurement is common but not universal."}
+{"src":"skill:project-planning","dst":"skill:risk-management","rel":"implies","weight":0.65,"note":"A plan without risks is a wish."}
+{"src":"skill:project-planning","dst":"skill:stakeholder-management","rel":"implies","weight":0.7,"note":"Plans are negotiated, not issued."}
+{"src":"skill:vendor-management","dst":"skill:stakeholder-management","rel":"implies","weight":0.6,"note":"Vendors are external stakeholders."}
+{"src":"skill:team-leadership","dst":"skill:mentoring","rel":"implies","weight":0.7,"note":"Leading a team includes developing it."}
+{"src":"skill:team-leadership","dst":"skill:conflict-resolution","rel":"implies","weight":0.7,"note":"Unavoidable at any real team size."}
+{"src":"skill:team-leadership","dst":"skill:stakeholder-management","rel":"implies","weight":0.65,"note":"Managers negotiate upward and sideways."}
+{"src":"skill:hiring","dst":"skill:conflict-resolution","rel":"implies","weight":0.4,"note":"Weak: calibration disagreements, but a stretch. Kept low deliberately."}
+{"src":"skill:facilitation","dst":"skill:conflict-resolution","rel":"implies","weight":0.6,"note":"Facilitating means surfacing and resolving disagreement."}
+{"src":"skill:public-speaking","dst":"skill:technical-writing","rel":"implies","weight":0.4,"note":"Weak: related communication skills, not entailed. Low weight on purpose."}
+{"src":"skill:code-review","dst":"skill:technical-writing","rel":"implies","weight":0.5,"note":"Review feedback is written communication."}
+{"src":"skill:testing","dst":"skill:api-design","rel":"prereq_of","weight":0.5,"note":"Prerequisite, not implication: testing habits precede good interface design."}
+{"src":"skill:sql","dst":"skill:cohort-analysis","rel":"prereq_of","weight":0.7,"note":"You need query skills before cohort work."}
+{"src":"skill:statistical-inference","dst":"skill:forecasting","rel":"prereq_of","weight":0.7,"note":"Inference underpins credible forecasting."}
+{"src":"skill:patient-assessment","dst":"skill:care-planning","rel":"prereq_of","weight":0.85,"note":"Assessment precedes planning in clinical practice."}
+{"src":"skill:lesson-planning","dst":"skill:curriculum-design","rel":"prereq_of","weight":0.7,"note":"Teachers plan lessons before designing whole curricula."}
+{"src":"skill:visual-design","dst":"skill:design-systems","rel":"prereq_of","weight":0.7,"note":"Craft precedes codification."}
+
+// --- every language exercises the craft above it -----------------------------
+// Deliberately one-directional: a language implies programming, programming
+// never implies a language. The reverse would credit anyone who writes any code
+// with all twelve, which is exactly the silent mastery inflation these weights
+// exist to prevent.
+{"src": "skill:python", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Writing Python is writing software; the general craft is exercised by definition."}
+{"src": "skill:typescript", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:javascript", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:rust", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:golang", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:java-lang", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:cpp", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:csharp", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:swift-lang", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:kotlin", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:ruby-lang", "dst": "skill:programming", "rel": "implies", "weight": 0.9, "note": "Same relation as Python."}
+{"src": "skill:shell-scripting", "dst": "skill:programming", "rel": "implies", "weight": 0.6, "note": "Scripting is programming, but a shell script is a weaker demonstration of the craft than an application, so the weight hedges."}
+{"src": "skill:typescript", "dst": "skill:javascript", "rel": "implies", "weight": 0.85, "note": "TypeScript compiles to JavaScript and shares its semantics; you cannot write one without exercising the other."}
+
+// --- what particular languages force you to reason about ---------------------
+{"src": "skill:rust", "dst": "skill:systems-programming", "rel": "implies", "weight": 0.8, "note": "Rust's ownership model makes memory lifetime an explicit, unavoidable concern."}
+{"src": "skill:cpp", "dst": "skill:systems-programming", "rel": "implies", "weight": 0.8, "note": "Manual memory management is intrinsic to C++, not an advanced option."}
+{"src": "skill:rust", "dst": "skill:concurrency", "rel": "implies", "weight": 0.6, "note": "Rust encodes data-race freedom in the type system, so concurrent code forces the reasoning; hedged because plenty of Rust is single-threaded."}
+{"src": "skill:golang", "dst": "skill:concurrency", "rel": "implies", "weight": 0.6, "note": "Goroutines and channels are the idiomatic unit of Go programs; hedged for the same reason."}
+
+// --- web ---------------------------------------------------------------------
+{"src": "skill:frontend", "dst": "skill:web-development", "rel": "implies", "weight": 0.9, "note": "The front end is one half of a web application, not a separate discipline."}
+{"src": "skill:backend", "dst": "skill:web-development", "rel": "implies", "weight": 0.85, "note": "Server-side work for the web is web development; hedged because backend work also exists outside it."}
+{"src": "skill:react", "dst": "skill:frontend", "rel": "implies", "weight": 0.9, "note": "React exists to build user interfaces; using it is front-end work."}
+{"src": "skill:react", "dst": "skill:javascript", "rel": "implies", "weight": 0.8, "note": "React is a JavaScript library — its components are JavaScript or TypeScript."}
+{"src": "skill:javascript", "dst": "skill:web-development", "rel": "implies", "weight": 0.7, "note": "JavaScript is overwhelmingly written for the browser; hedged for Node and tooling work."}
+{"src": "skill:ruby-lang", "dst": "skill:web-development", "rel": "implies", "weight": 0.55, "note": "Most Ruby in the wild is Rails, so the inference is likely but far from certain."}
+{"src": "skill:swift-lang", "dst": "skill:mobile-development", "rel": "implies", "weight": 0.8, "note": "Swift is Apple's application language; nearly all of it targets iOS or macOS."}
+{"src": "skill:kotlin", "dst": "skill:mobile-development", "rel": "implies", "weight": 0.7, "note": "Kotlin is Android's first-class language, though it is also used server-side."}
+{"src": "skill:backend", "dst": "skill:api-design", "rel": "implies", "weight": 0.6, "note": "Server-side work almost always means defining an interface something else calls."}
+
+// --- AI ----------------------------------------------------------------------
+{"src": "skill:deep-learning", "dst": "skill:machine-learning", "rel": "implies", "weight": 0.95, "note": "Deep learning is a branch of machine learning; the general concerns apply unchanged."}
+{"src": "skill:pytorch", "dst": "skill:deep-learning", "rel": "implies", "weight": 0.9, "note": "These frameworks exist to define and train neural networks."}
+{"src": "skill:nlp", "dst": "skill:machine-learning", "rel": "implies", "weight": 0.85, "note": "Modern language processing is a machine-learning discipline."}
+{"src": "skill:computer-vision", "dst": "skill:machine-learning", "rel": "implies", "weight": 0.9, "note": "Same relation as NLP."}
+{"src": "skill:embeddings", "dst": "skill:machine-learning", "rel": "implies", "weight": 0.7, "note": "An embedding is a learned representation, though it is often consumed rather than trained."}
+{"src": "skill:llm-applications", "dst": "skill:nlp", "rel": "implies", "weight": 0.65, "note": "Building on a language model is language work, but calling an API exercises far less of the field than training one."}
+{"src": "skill:prompt-engineering", "dst": "skill:llm-applications", "rel": "implies", "weight": 0.85, "note": "Prompting is how an application drives a language model."}
+{"src": "skill:rag", "dst": "skill:embeddings", "rel": "implies", "weight": 0.9, "note": "Retrieval augmentation is built on a vector index; you cannot do it without one."}
+{"src": "skill:rag", "dst": "skill:llm-applications", "rel": "implies", "weight": 0.9, "note": "The generation half of RAG is a language model application."}
+{"src": "skill:agentic-systems", "dst": "skill:llm-applications", "rel": "implies", "weight": 0.9, "note": "An agent is a language model given tools and a loop."}
+{"src": "skill:agentic-systems", "dst": "skill:api-design", "rel": "implies", "weight": 0.55, "note": "Tool calling is interface design under a different name — the schema a model calls is an API; hedged because the agent author may only consume tools others defined."}
+{"src": "skill:model-evaluation", "dst": "skill:experimental-design", "rel": "implies", "weight": 0.65, "note": "Judging whether one model beats another is an experiment, with the same confounds."}
+{"src": "skill:model-evaluation", "dst": "skill:testing", "rel": "implies", "weight": 0.5, "note": "An eval harness is a test suite for a non-deterministic system; the weight hedges on how differently the two are built."}
+{"src": "skill:machine-learning", "dst": "skill:statistical-inference", "rel": "implies", "weight": 0.55, "note": "Generalisation is an inference problem, but a great deal of applied ML is done without reasoning about it explicitly."}
+
+// --- data --------------------------------------------------------------------
+{"src": "skill:data-pipelines", "dst": "skill:data-modelling", "rel": "implies", "weight": 0.7, "note": "Moving data between systems forces decisions about its shape at both ends."}
+{"src": "skill:data-analysis", "dst": "skill:data-visualisation", "rel": "implies", "weight": 0.55, "note": "Analysis is usually communicated in charts, though not always by the analyst."}
+{"src": "skill:data-analysis", "dst": "skill:statistical-inference", "rel": "prereq_of", "weight": 0.7, "note": "Prerequisite, not implication: you handle and describe data before you can reason about what it generalises to."}
+
+// --- craft -------------------------------------------------------------------
+{"src": "skill:open-source", "dst": "skill:version-control", "rel": "implies", "weight": 0.9, "note": "Contributing upstream is done through branches and pull requests; there is no other mechanism."}
+{"src": "skill:open-source", "dst": "skill:code-review", "rel": "implies", "weight": 0.7, "note": "Public contribution is reviewed by maintainers, so the contributor takes part in review whether or not they review others."}
+{"src": "skill:version-control", "dst": "skill:code-review", "rel": "prereq_of", "weight": 0.8, "note": "Prerequisite, not implication: review happens on diffs, so you must work in branches before you can review them."}
+
+// --- the rest of working life ------------------------------------------------
+{"src": "skill:tutoring", "dst": "skill:differentiation", "rel": "implies", "weight": 0.7, "note": "One-to-one teaching is adjustment to a single learner by definition; that is what differentiation means."}
+{"src": "skill:sen-support", "dst": "skill:differentiation", "rel": "implies", "weight": 0.85, "note": "Supporting additional needs is differentiated instruction applied to a statutory plan."}
+{"src": "skill:tutoring", "dst": "skill:formative-assessment", "rel": "implies", "weight": 0.6, "note": "A tutor checks understanding continuously because there is nowhere else to get the signal; hedged because some tutoring is pure exam drill."}
+{"src": "skill:sports-coaching", "dst": "skill:mentoring", "rel": "implies", "weight": 0.6, "note": "Coaching a team is developing individuals over time, though the setting differs enough to hedge."}
+{"src": "skill:sports-coaching", "dst": "skill:safeguarding", "rel": "implies", "weight": 0.55, "note": "Coaching young people carries a duty of care in every jurisdiction that regulates it; hedged for adult and recreational settings."}
+
+{"src": "skill:wound-care", "dst": "skill:infection-control", "rel": "implies", "weight": 0.85, "note": "Aseptic technique is intrinsic to dressing a wound, not a separate procedure."}
+{"src": "skill:wound-care", "dst": "skill:clinical-documentation", "rel": "implies", "weight": 0.7, "note": "Wound assessment is recorded at every dressing change as a matter of practice."}
+{"src": "skill:clinical-handover", "dst": "skill:clinical-documentation", "rel": "implies", "weight": 0.75, "note": "A handover is a structured account of a patient's state, written or spoken to a standard."}
+{"src": "skill:patient-assessment", "dst": "skill:clinical-handover", "rel": "prereq_of", "weight": 0.8, "note": "Prerequisite, not implication: you cannot hand over an assessment you have not made."}
+
+{"src": "skill:social-media", "dst": "skill:content-strategy", "rel": "implies", "weight": 0.6, "note": "Running an account means deciding what goes out and when, which is strategy at small scale; hedged because plenty of posting is unplanned."}
+{"src": "skill:content-strategy", "dst": "skill:copywriting", "rel": "implies", "weight": 0.65, "note": "Planning content usually means writing some of it, though large teams separate the two."}
+{"src": "skill:community-management", "dst": "skill:conflict-resolution", "rel": "implies", "weight": 0.7, "note": "Moderation is conflict handling between people who did not ask for a mediator."}
+{"src": "skill:social-media", "dst": "skill:audience-segmentation", "rel": "implies", "weight": 0.5, "note": "Posting to an audience surfaces who responds, but reading that back deliberately is a further step, so the weight is a real hedge."}
+{"src": "skill:event-management", "dst": "skill:project-planning", "rel": "implies", "weight": 0.8, "note": "An event is a project with an immovable deadline and no scope for slipping it."}
+{"src": "skill:event-management", "dst": "skill:stakeholder-management", "rel": "implies", "weight": 0.65, "note": "Venues, suppliers and attendees all want different things from the same day."}
+
+{"src": "skill:bookkeeping", "dst": "skill:financial-statements", "rel": "prereq_of", "weight": 0.8, "note": "Prerequisite, not implication: statements are assembled from the ledger, so the ledger comes first."}
+{"src": "skill:payroll", "dst": "skill:bookkeeping", "rel": "implies", "weight": 0.6, "note": "Payroll posts to the accounts and has to reconcile; hedged because payroll software hides much of the ledger work."}
+{"src": "skill:negotiation", "dst": "skill:stakeholder-management", "rel": "implies", "weight": 0.6, "note": "Negotiating is managing a relationship where interests differ, which is the harder half of stakeholder work."}
+{"src": "skill:vendor-management", "dst": "skill:negotiation", "rel": "implies", "weight": 0.7, "note": "Managing suppliers means agreeing terms with them; the two are hard to separate in practice."}
+{"src": "skill:customer-service", "dst": "skill:conflict-resolution", "rel": "implies", "weight": 0.55, "note": "Handling complaints is de-escalation, but a great deal of service work never reaches that point."}
+
+{"src": "skill:health-and-safety", "dst": "skill:risk-management", "rel": "implies", "weight": 0.7, "note": "A workplace risk assessment is risk management with a statutory format."}
+{"src": "skill:quality-audit", "dst": "skill:process-improvement", "rel": "implies", "weight": 0.65, "note": "An audit exists to find what to fix; the finding is the first half of the improvement."}
+{"src": "skill:scheduling", "dst": "skill:project-planning", "rel": "implies", "weight": 0.55, "note": "Building a rota is allocating constrained resources against time, though it is narrower than planning a project."}
+{"src": "skill:inventory-management", "dst": "skill:forecasting", "rel": "implies", "weight": 0.5, "note": "Ordering stock means predicting demand, but much of it is done by reorder rule rather than by forecast, so the weight hedges hard."}
+
+{"src": "skill:brand-identity", "dst": "skill:visual-design", "rel": "implies", "weight": 0.85, "note": "An identity is expressed visually; you cannot build one without the craft."}
+{"src": "skill:typography", "dst": "skill:visual-design", "rel": "implies", "weight": 0.8, "note": "Type is a component of visual design, and often the largest one on a page."}
+{"src": "skill:motion-design", "dst": "skill:visual-design", "rel": "implies", "weight": 0.75, "note": "Motion work composes the same elements as static design, then moves them."}
+{"src": "skill:video-editing", "dst": "skill:motion-design", "rel": "prereq_of", "weight": 0.6, "note": "Prerequisite, not implication: cutting footage precedes animating over it, and editors routinely never do the second."}
+{"src": "skill:photography", "dst": "skill:visual-design", "rel": "implies", "weight": 0.55, "note": "Composition, colour and framing transfer, but a photographer arranges the world rather than a canvas, so the weight hedges."}
+
+{"src": "skill:literature-review", "dst": "skill:research-synthesis", "rel": "implies", "weight": 0.85, "note": "A review is synthesis of other people's findings; that is the whole exercise."}
+{"src": "skill:survey-design", "dst": "skill:experimental-design", "rel": "implies", "weight": 0.7, "note": "Question order, wording and sampling are design decisions with the same confounds as any experiment."}
+{"src": "skill:survey-design", "dst": "skill:audience-segmentation", "rel": "prereq_of", "weight": 0.55, "note": "Prerequisite, not implication: knowing who you sampled precedes reasoning about groups within them."}

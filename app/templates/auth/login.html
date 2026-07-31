@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Sign in · CareerIT{% endblock %}
+{% block body_class %}auth{% endblock %}
+
+{% block body %}
+<main class="auth-shell">
+  <div class="auth-card fade-up">
+    <a class="wordmark" href="{{ url_for('index') }}">CareerIT</a>
+
+    <p class="kicker">// sign in</p>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">Sign in to your profile engine.</p>
+
+    <form class="form" method="post" action="{{ url_for('auth.login') }}" novalidate>
+      {% if request.args.get('next') %}
+        <input type="hidden" name="next" value="{{ request.args.get('next') }}" />
+      {% endif %}
+
+      <label class="field">
+        <span class="field__label">Email</span>
+        <input
+          class="input"
+          type="email"
+          name="email"
+          value="{{ email or request.args.get('email', '') }}"
+          placeholder="you@domain.com"
+          autocomplete="email"
+          autofocus
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Password</span>
+        <input
+          class="input"
+          type="password"
+          name="password"
+          placeholder="••••••••"
+          autocomplete="current-password"
+          required
+        />
+      </label>
+
+      <button class="btn btn--submit" type="submit">
+        <span>Sign in</span>
+        <span class="btn__arrow" aria-hidden="true">&rarr;</span>
+      </button>
+    </form>
+
+    <p class="auth-alt">
+      New here? <a href="{{ url_for('auth.signup') }}">Create an account</a>
+    </p>
+  </div>
+</main>
+{% endblock %}

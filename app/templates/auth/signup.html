@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Create account · CareerIT{% endblock %}
+{% block body_class %}auth{% endblock %}
+
+{% block body %}
+<main class="auth-shell">
+  <div class="auth-card fade-up">
+    <a class="wordmark" href="{{ url_for('index') }}">CareerIT</a>
+
+    <p class="kicker">// create account</p>
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-sub">Turn your repos into verifiable proof of work.</p>
+
+    <form class="form" method="post" action="{{ url_for('auth.signup') }}" novalidate>
+      <label class="field">
+        <span class="field__label">Email</span>
+        <input
+          class="input"
+          type="email"
+          name="email"
+          value="{{ email }}"
+          placeholder="you@domain.com"
+          autocomplete="email"
+          autofocus
+          required
+        />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Password</span>
+        <input
+          class="input"
+          type="password"
+          name="password"
+          placeholder="At least 6 characters"
+          autocomplete="new-password"
+          minlength="6"
+          required
+        />
+        <span class="field-hint">Use 6+ characters.</span>
+      </label>
+
+      <button class="btn btn--submit" type="submit">
+        <span>Create account</span>
+        <span class="btn__arrow" aria-hidden="true">&rarr;</span>
+      </button>
+    </form>
+
+    <p class="auth-alt">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+    </p>
+  </div>
+</main>
+{% endblock %}

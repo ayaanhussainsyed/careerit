@@ -1,0 +1,159 @@
+{"key": "skill:raft", "label": "Raft consensus", "domain": "software", "cluster": "distributed-systems", "aliases": ["raft", "raft protocol"]}
+{"key": "skill:paxos", "label": "Paxos", "domain": "software", "cluster": "distributed-systems", "aliases": ["paxos"]}
+{"key": "skill:distributed-consensus", "label": "Distributed consensus", "domain": "software", "cluster": "distributed-systems", "aliases": ["consensus", "consensus algorithms"]}
+{"key": "skill:leader-election", "label": "Leader election", "domain": "software", "cluster": "distributed-systems", "aliases": ["leader election"]}
+{"key": "skill:log-replication", "label": "Log replication", "domain": "software", "cluster": "distributed-systems", "aliases": ["replication", "write-ahead log"]}
+{"key": "skill:failure-detection", "label": "Failure detection", "domain": "software", "cluster": "distributed-systems", "aliases": ["heartbeats", "health checking"]}
+{"key": "skill:delivery-guarantees", "label": "Message delivery guarantees", "domain": "software", "cluster": "distributed-systems", "aliases": ["at-least-once", "exactly-once", "idempotency"]}
+{"key": "skill:concurrency", "label": "Concurrency control", "domain": "software", "cluster": "systems", "aliases": ["threading", "locking", "mutex"]}
+{"key": "skill:kubernetes", "label": "Kubernetes", "domain": "software", "cluster": "infrastructure", "aliases": ["k8s", "kube"]}
+{"key": "skill:containers", "label": "Containerisation", "domain": "software", "cluster": "infrastructure", "aliases": ["docker", "containers", "oci"]}
+{"key": "skill:linux-namespaces", "label": "Linux namespaces and cgroups", "domain": "software", "cluster": "infrastructure", "aliases": ["cgroups", "namespaces"]}
+{"key": "skill:ci-cd", "label": "CI/CD pipelines", "domain": "software", "cluster": "infrastructure", "aliases": ["continuous integration", "github actions", "jenkins"]}
+{"key": "skill:observability", "label": "Observability", "domain": "software", "cluster": "infrastructure", "aliases": ["monitoring", "tracing", "alerting", "metrics dashboard", "distributed tracing"]}
+{"key": "skill:incident-response", "label": "Incident response", "domain": "software", "cluster": "operations", "aliases": ["on-call", "postmortem", "sev1"]}
+{"key": "skill:sql", "label": "SQL", "domain": "software", "cluster": "data", "aliases": ["sql", "postgres", "queries"]}
+{"key": "skill:data-modelling", "label": "Data modelling", "domain": "software", "cluster": "data", "aliases": ["schema design", "normalisation", "erd"]}
+{"key": "skill:api-design", "label": "API design", "domain": "software", "cluster": "software-design", "aliases": ["rest", "graphql", "api"]}
+{"key": "skill:testing", "label": "Automated testing", "domain": "software", "cluster": "software-design", "aliases": ["unit tests", "pytest", "test coverage"]}
+{"key": "skill:code-review", "label": "Code review", "domain": "software", "cluster": "collaboration", "aliases": ["pull request review", "pr review"]}
+{"key": "skill:experimental-design", "label": "Experimental design", "domain": "analytics", "cluster": "research-method", "aliases": ["ab testing", "a/b test", "randomised trial", "split test"]}
+{"key": "skill:statistical-inference", "label": "Statistical inference", "domain": "analytics", "cluster": "research-method", "aliases": ["significance testing", "confidence intervals", "p-values", "hypothesis testing"]}
+{"key": "skill:causal-reasoning", "label": "Causal reasoning", "domain": "analytics", "cluster": "research-method", "aliases": ["causal inference", "confounding"]}
+{"key": "skill:data-visualisation", "label": "Data visualisation", "domain": "analytics", "cluster": "data", "aliases": ["charts", "dashboards", "tableau", "reporting"]}
+{"key": "skill:cohort-analysis", "label": "Cohort analysis", "domain": "analytics", "cluster": "data", "aliases": ["retention analysis", "cohorts"]}
+{"key": "skill:forecasting", "label": "Forecasting", "domain": "analytics", "cluster": "data", "aliases": ["projections", "time series", "modelling demand"]}
+{"key": "skill:spreadsheet-modelling", "label": "Spreadsheet modelling", "domain": "finance", "cluster": "quantitative", "aliases": ["excel modelling", "financial model", "google sheets"]}
+{"key": "skill:financial-statements", "label": "Financial statement analysis", "domain": "finance", "cluster": "quantitative", "aliases": ["p&l", "balance sheet", "three-statement model"]}
+{"key": "skill:budget-ownership", "label": "Budget ownership", "domain": "finance", "cluster": "management", "aliases": ["budgeting", "cost control", "p&l ownership"]}
+{"key": "skill:unit-economics", "label": "Unit economics", "domain": "finance", "cluster": "quantitative", "aliases": ["cac", "ltv", "contribution margin"]}
+{"key": "skill:campaign-management", "label": "Campaign management", "domain": "marketing", "cluster": "go-to-market", "aliases": ["campaign", "media buying", "paid acquisition"]}
+{"key": "skill:funnel-optimisation", "label": "Funnel optimisation", "domain": "marketing", "cluster": "go-to-market", "aliases": ["conversion optimisation", "cro", "funnel"]}
+{"key": "skill:audience-segmentation", "label": "Audience segmentation", "domain": "marketing", "cluster": "go-to-market", "aliases": ["segmentation", "targeting", "personas"]}
+{"key": "skill:copywriting", "label": "Copywriting", "domain": "marketing", "cluster": "communication", "aliases": ["copy", "messaging", "ad copy"]}
+{"key": "skill:seo", "label": "Search optimisation", "domain": "marketing", "cluster": "go-to-market", "aliases": ["seo", "organic search"]}
+{"key": "skill:crm-operations", "label": "CRM operations", "domain": "marketing", "cluster": "go-to-market", "aliases": ["hubspot", "salesforce admin", "lifecycle marketing"]}
+{"key": "skill:patient-assessment", "label": "Patient assessment", "domain": "healthcare", "cluster": "clinical", "aliases": ["triage", "clinical assessment", "vitals"]}
+{"key": "skill:care-planning", "label": "Care planning", "domain": "healthcare", "cluster": "clinical", "aliases": ["care plan", "treatment planning"]}
+{"key": "skill:clinical-documentation", "label": "Clinical documentation", "domain": "healthcare", "cluster": "clinical", "aliases": ["charting", "ehr", "epic"]}
+{"key": "skill:infection-control", "label": "Infection control", "domain": "healthcare", "cluster": "clinical", "aliases": ["sterile technique", "ppe protocol"]}
+{"key": "skill:medication-administration", "label": "Medication administration", "domain": "healthcare", "cluster": "clinical", "aliases": ["med pass", "dosage calculation"]}
+{"key": "skill:patient-education", "label": "Patient education", "domain": "healthcare", "cluster": "communication", "aliases": ["discharge teaching", "health literacy"]}
+{"key": "skill:lesson-planning", "label": "Lesson planning", "domain": "education", "cluster": "instruction", "aliases": ["lesson plan", "curriculum planning"]}
+{"key": "skill:curriculum-design", "label": "Curriculum design", "domain": "education", "cluster": "instruction", "aliases": ["curriculum", "scheme of work", "syllabus design"]}
+{"key": "skill:formative-assessment", "label": "Formative assessment", "domain": "education", "cluster": "instruction", "aliases": ["assessment for learning", "rubrics", "marking"]}
+{"key": "skill:differentiation", "label": "Differentiated instruction", "domain": "education", "cluster": "instruction", "aliases": ["differentiation", "scaffolding", "iep"]}
+{"key": "skill:classroom-management", "label": "Classroom management", "domain": "education", "cluster": "instruction", "aliases": ["behaviour management", "classroom routines"]}
+{"key": "skill:user-research", "label": "User research", "domain": "design", "cluster": "design-method", "aliases": ["usability testing", "user interviews", "discovery research"]}
+{"key": "skill:interaction-design", "label": "Interaction design", "domain": "design", "cluster": "design-method", "aliases": ["ux", "ixd", "wireframing"]}
+{"key": "skill:visual-design", "label": "Visual design", "domain": "design", "cluster": "design-craft", "aliases": ["layout", "ui design"]}
+{"key": "skill:design-systems", "label": "Design systems", "domain": "design", "cluster": "design-craft", "aliases": ["component library", "style guide"]}
+{"key": "skill:prototyping", "label": "Prototyping", "domain": "design", "cluster": "design-method", "aliases": ["figma prototype", "mockup"]}
+{"key": "skill:accessibility", "label": "Accessibility", "domain": "design", "cluster": "design-craft", "aliases": ["a11y", "wcag", "screen reader"]}
+{"key": "skill:project-planning", "label": "Project planning", "domain": "operations", "cluster": "delivery", "aliases": ["planning", "gantt", "roadmapping"]}
+{"key": "skill:stakeholder-management", "label": "Stakeholder management", "domain": "operations", "cluster": "collaboration", "aliases": ["stakeholder comms", "expectation management"]}
+{"key": "skill:process-improvement", "label": "Process improvement", "domain": "operations", "cluster": "delivery", "aliases": ["lean", "kaizen", "workflow redesign"]}
+{"key": "skill:risk-management", "label": "Risk management", "domain": "operations", "cluster": "delivery", "aliases": ["risk register", "mitigation planning"]}
+{"key": "skill:vendor-management", "label": "Vendor management", "domain": "operations", "cluster": "delivery", "aliases": ["procurement", "supplier management"]}
+{"key": "skill:team-leadership", "label": "Team leadership", "domain": "management", "cluster": "management", "aliases": ["managing people", "line management"]}
+{"key": "skill:mentoring", "label": "Mentoring", "domain": "management", "cluster": "management", "aliases": ["coaching", "onboarding buddy"]}
+{"key": "skill:hiring", "label": "Hiring", "domain": "management", "cluster": "management", "aliases": ["interviewing", "recruiting"]}
+{"key": "skill:conflict-resolution", "label": "Conflict resolution", "domain": "management", "cluster": "collaboration", "aliases": ["mediation", "difficult conversations"]}
+{"key": "skill:public-speaking", "label": "Public speaking", "domain": "communication", "cluster": "communication", "aliases": ["presenting", "conference talk", "keynote"]}
+{"key": "skill:technical-writing", "label": "Technical writing", "domain": "communication", "cluster": "communication", "aliases": ["documentation", "runbook", "spec writing"]}
+{"key": "skill:facilitation", "label": "Facilitation", "domain": "communication", "cluster": "collaboration", "aliases": ["workshop facilitation", "running meetings"]}
+{"key": "skill:research-synthesis", "label": "Research synthesis", "domain": "communication", "cluster": "research-method", "aliases": ["synthesis", "desk research"]}
+
+// --- programming languages ---------------------------------------------------
+// A language is a skill in the same sense Raft is: concrete, nameable, and it
+// implies the abstract thing above it. It earns its place here because GitHub
+// reports language byte counts as a measurement from a system of record, which
+// is stronger evidence than the same word appearing in a README.
+// Aliases exclude bare "go", "c" and "r" — one-letter and one-syllable names
+// match ordinary English constantly, and a wrongly credited skill is worse than
+// a missing one because it ends up on a resume.
+{"key": "skill:python", "label": "Python", "domain": "software", "cluster": "programming-languages", "aliases": ["python", "python3", "cpython"]}
+{"key": "skill:typescript", "label": "TypeScript", "domain": "software", "cluster": "programming-languages", "aliases": ["typescript"]}
+{"key": "skill:javascript", "label": "JavaScript", "domain": "software", "cluster": "programming-languages", "aliases": ["javascript", "ecmascript"]}
+{"key": "skill:rust", "label": "Rust", "domain": "software", "cluster": "programming-languages", "aliases": ["rust", "rust-lang"]}
+{"key": "skill:golang", "label": "Go", "domain": "software", "cluster": "programming-languages", "aliases": ["golang", "go programming"], "match": ["golang", "go programming", "go module"]}
+{"key": "skill:java-lang", "label": "Java", "domain": "software", "cluster": "programming-languages", "aliases": ["java"]}
+{"key": "skill:cpp", "label": "C++", "domain": "software", "cluster": "programming-languages", "aliases": ["c++", "cpp"]}
+{"key": "skill:csharp", "label": "C#", "domain": "software", "cluster": "programming-languages", "aliases": ["c#", "csharp", ".net"]}
+{"key": "skill:swift-lang", "label": "Swift", "domain": "software", "cluster": "programming-languages", "aliases": ["swift", "swiftui"], "match": ["swiftui", "swift programming", "swift package"]}
+{"key": "skill:kotlin", "label": "Kotlin", "domain": "software", "cluster": "programming-languages", "aliases": ["kotlin"]}
+{"key": "skill:ruby-lang", "label": "Ruby", "domain": "software", "cluster": "programming-languages", "aliases": ["ruby", "ruby on rails", "rails"], "match": ["ruby on rails", "ruby gem"]}
+{"key": "skill:shell-scripting", "label": "Shell scripting", "domain": "software", "cluster": "programming-languages", "aliases": ["bash", "shell script", "shell scripting", "zsh"]}
+
+// --- the craft above any one language ----------------------------------------
+{"key": "skill:programming", "label": "Programming", "domain": "software", "cluster": "software-craft", "aliases": ["programming", "coding", "software development", "software engineering"]}
+{"key": "skill:systems-programming", "label": "Systems programming", "domain": "software", "cluster": "software-craft", "aliases": ["systems programming", "memory management", "low-level programming"]}
+{"key": "skill:version-control", "label": "Version control", "domain": "software", "cluster": "software-craft", "aliases": ["git", "version control", "pull request", "branching strategy"]}
+{"key": "skill:open-source", "label": "Open-source contribution", "domain": "software", "cluster": "software-craft", "aliases": ["open source", "open-source", "upstream contribution", "maintainer"]}
+
+// --- web and app -------------------------------------------------------------
+{"key": "skill:web-development", "label": "Web development", "domain": "software", "cluster": "web", "aliases": ["web development", "web app", "web application", "full stack", "full-stack"]}
+{"key": "skill:frontend", "label": "Front-end development", "domain": "software", "cluster": "web", "aliases": ["frontend", "front-end", "client-side", "ui development"]}
+{"key": "skill:backend", "label": "Back-end development", "domain": "software", "cluster": "web", "aliases": ["backend", "back-end", "server-side", "microservice"]}
+{"key": "skill:react", "label": "React", "domain": "software", "cluster": "web", "aliases": ["react", "react.js", "reactjs", "next.js"], "match": ["react.js", "reactjs", "react native", "react hook", "react component", "next.js"]}
+{"key": "skill:mobile-development", "label": "Mobile development", "domain": "software", "cluster": "web", "aliases": ["mobile development", "ios development", "android development", "react native", "flutter"]}
+
+// --- AI ----------------------------------------------------------------------
+// "ai" and "ml" are deliberately not aliases. Both appear inside ordinary words
+// and inside company names, and both would fire on almost any modern document.
+{"key": "skill:machine-learning", "label": "Machine learning", "domain": "software", "cluster": "ai", "aliases": ["machine learning", "statistical learning", "supervised learning", "scikit-learn", "ensemble model", "ensemble method", "training set", "hyperparameter", "trained a model", "feature engineering"]}
+{"key": "skill:deep-learning", "label": "Deep learning", "domain": "software", "cluster": "ai", "aliases": ["deep learning", "neural network", "neural net", "transformer model"]}
+{"key": "skill:pytorch", "label": "PyTorch", "domain": "software", "cluster": "ai", "aliases": ["pytorch", "torch", "tensorflow", "keras"], "match": ["pytorch", "tensorflow", "keras"]}
+{"key": "skill:nlp", "label": "Natural language processing", "domain": "software", "cluster": "ai", "aliases": ["nlp", "natural language processing", "tokenisation", "tokenization"]}
+{"key": "skill:computer-vision", "label": "Computer vision", "domain": "software", "cluster": "ai", "aliases": ["computer vision", "image classification", "object detection", "opencv"]}
+{"key": "skill:llm-applications", "label": "LLM applications", "domain": "software", "cluster": "ai", "aliases": ["llm", "large language model", "openai api", "anthropic api", "langchain"]}
+{"key": "skill:prompt-engineering", "label": "Prompt engineering", "domain": "software", "cluster": "ai", "aliases": ["prompt engineering", "system prompt", "few-shot prompting", "prompting"]}
+{"key": "skill:embeddings", "label": "Embeddings and vector search", "domain": "software", "cluster": "ai", "aliases": ["embedding", "vector search", "semantic search", "vector database", "pgvector"]}
+{"key": "skill:rag", "label": "Retrieval-augmented generation", "domain": "software", "cluster": "ai", "aliases": ["rag", "retrieval augmented generation", "retrieval-augmented generation"], "match": ["retrieval augmented generation", "retrieval-augmented generation"]}
+{"key": "skill:agentic-systems", "label": "Agentic systems", "domain": "software", "cluster": "ai", "aliases": ["ai agent", "agentic", "agent orchestration", "multi-agent", "tool calling"]}
+{"key": "skill:model-evaluation", "label": "Model evaluation", "domain": "software", "cluster": "ai", "aliases": ["model evaluation", "eval harness", "benchmark suite", "offline evaluation", "cross-validation", "held-out test set", "evaluation metric", "accuracy metric", "f1 score", "precision and recall", "confusion matrix"]}
+
+// --- data --------------------------------------------------------------------
+{"key": "skill:data-pipelines", "label": "Data pipelines", "domain": "analytics", "cluster": "data", "aliases": ["data pipeline", "etl", "elt", "data ingestion"]}
+{"key": "skill:data-analysis", "label": "Data analysis", "domain": "analytics", "cluster": "data", "aliases": ["data analysis", "exploratory data analysis", "pandas", "data cleaning"], "match": ["data analysis", "exploratory data analysis", "data cleaning"]}
+
+// --- the rest of working life ------------------------------------------------
+// Added alongside the software block above, and for the same reason it was: a
+// skill that is not in here cannot be credited to anyone, no matter how much
+// evidence they hand over. `test_ontology_is_not_software_only` exists to catch
+// exactly the drift that adding twelve programming languages causes, and the
+// answer to it is more of everything else, not a lower bar.
+{"key": "skill:customer-service", "label": "Customer service", "domain": "operations", "cluster": "service", "aliases": ["customer service", "client support", "helpdesk", "front of house", "complaint handling"]}
+{"key": "skill:scheduling", "label": "Scheduling and rotas", "domain": "operations", "cluster": "delivery", "aliases": ["rota", "shift planning", "scheduling", "staff scheduling", "duty roster"]}
+{"key": "skill:inventory-management", "label": "Inventory management", "domain": "operations", "cluster": "delivery", "aliases": ["inventory", "stock control", "stocktake", "stock management"]}
+{"key": "skill:event-management", "label": "Event management", "domain": "operations", "cluster": "delivery", "aliases": ["event management", "event planning", "conference organising", "ran an event"]}
+{"key": "skill:health-and-safety", "label": "Health and safety", "domain": "operations", "cluster": "compliance", "aliases": ["health and safety", "risk assessment", "safe working", "hazard assessment"]}
+{"key": "skill:safeguarding", "label": "Safeguarding", "domain": "operations", "cluster": "compliance", "aliases": ["safeguarding", "child protection", "duty of care", "dbs"]}
+{"key": "skill:quality-audit", "label": "Quality auditing", "domain": "operations", "cluster": "compliance", "aliases": ["quality assurance", "quality audit", "internal audit", "compliance check"]}
+
+{"key": "skill:negotiation", "label": "Negotiation", "domain": "communication", "cluster": "collaboration", "aliases": ["negotiation", "negotiating", "contract negotiation", "supplier negotiation"]}
+{"key": "skill:translation", "label": "Translation and interpreting", "domain": "communication", "cluster": "communication", "aliases": ["translation", "interpreting", "translated", "bilingual support"]}
+
+{"key": "skill:social-media", "label": "Social media management", "domain": "marketing", "cluster": "community", "aliases": ["social media", "instagram", "tiktok", "content calendar", "engagement rate"]}
+{"key": "skill:community-management", "label": "Community management", "domain": "marketing", "cluster": "community", "aliases": ["community management", "moderation", "moderating", "discord server", "community building"]}
+{"key": "skill:content-strategy", "label": "Content strategy", "domain": "marketing", "cluster": "communication", "aliases": ["content strategy", "editorial calendar", "content planning", "content marketing"]}
+
+{"key": "skill:bookkeeping", "label": "Bookkeeping", "domain": "finance", "cluster": "quantitative", "aliases": ["bookkeeping", "accounts payable", "accounts receivable", "reconciliation", "invoicing"]}
+{"key": "skill:payroll", "label": "Payroll", "domain": "finance", "cluster": "quantitative", "aliases": ["payroll", "timesheet", "wage processing"]}
+
+{"key": "skill:tutoring", "label": "Tutoring", "domain": "education", "cluster": "instruction", "aliases": ["tutoring", "one-to-one tuition", "tutored", "revision sessions"]}
+{"key": "skill:sen-support", "label": "Additional needs support", "domain": "education", "cluster": "instruction", "aliases": ["special educational needs", "individual education plan", "learning support", "reasonable adjustment"], "match": ["special educational needs", "individual education plan", "learning support", "reasonable adjustment"]}
+{"key": "skill:sports-coaching", "label": "Sports coaching", "domain": "education", "cluster": "coaching", "aliases": ["sports coaching", "coached a team", "training sessions", "team selection"]}
+
+{"key": "skill:wound-care", "label": "Wound care", "domain": "healthcare", "cluster": "clinical", "aliases": ["wound care", "dressing change", "pressure ulcer", "wound management"]}
+{"key": "skill:clinical-handover", "label": "Clinical handover", "domain": "healthcare", "cluster": "clinical", "aliases": ["clinical handover", "sbar", "shift handover", "ward handover"]}
+
+{"key": "skill:typography", "label": "Typography", "domain": "design", "cluster": "design-craft", "aliases": ["typography", "typeface", "type setting", "font pairing"]}
+{"key": "skill:brand-identity", "label": "Brand identity", "domain": "design", "cluster": "design-craft", "aliases": ["brand identity", "brand guidelines", "visual identity", "logo design"]}
+{"key": "skill:motion-design", "label": "Motion design", "domain": "design", "cluster": "media", "aliases": ["motion design", "motion graphics", "after effects", "animation"]}
+{"key": "skill:photography", "label": "Photography", "domain": "arts", "cluster": "media", "aliases": ["photography", "photo editing", "lightroom", "photoshoot"]}
+{"key": "skill:video-editing", "label": "Video editing", "domain": "arts", "cluster": "media", "aliases": ["video editing", "premiere pro", "final cut", "davinci resolve", "video production"]}
+{"key": "skill:music-performance", "label": "Music performance", "domain": "arts", "cluster": "performance", "aliases": ["music performance", "orchestra", "recital", "grade 8", "chamber music", "played in a band"]}
+
+{"key": "skill:literature-review", "label": "Literature review", "domain": "analytics", "cluster": "research-method", "aliases": ["literature review", "systematic review", "reviewed the literature"]}
+{"key": "skill:survey-design", "label": "Survey design", "domain": "analytics", "cluster": "research-method", "aliases": ["survey design", "questionnaire design", "designed a survey"]}

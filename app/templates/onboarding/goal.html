@@ -1,0 +1,19 @@
+{% extends "onboarding/_shell.html" %}
+{% set heading = "What are you working toward?" %}
+{% set sub = "Changes which gaps get ranked first." %}
+{% set back = url_for('onboarding.step', name='stage') %}
+
+{% block question %}
+<div class="picks picks--tight">
+  {% for goal, label, hint in goals %}
+  <label class="pick">
+    <input type="radio" name="goal" value="{{ goal.value }}"
+           {% if draft.goal == goal.value %}checked{% elif loop.first and not draft.goal %}checked{% endif %} />
+    <span class="pick__body">
+      <span class="pick__title">{{ label }}</span>
+      {% if hint %}<span class="pick__hint">{{ hint }}</span>{% endif %}
+    </span>
+  </label>
+  {% endfor %}
+</div>
+{% endblock %}

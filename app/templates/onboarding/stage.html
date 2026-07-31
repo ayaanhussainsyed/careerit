@@ -1,0 +1,18 @@
+{% extends "onboarding/_shell.html" %}
+{% set heading = "Where are you right now?" %}
+{% set sub = "This sets the words the app uses about your work." %}
+
+{% block question %}
+<div class="picks">
+  {% for band in bands %}
+  <label class="pick">
+    <input type="radio" name="age_band" value="{{ band.band.value }}"
+           {% if draft.age_band == band.band.value %}checked{% elif loop.first and not draft.age_band %}checked{% endif %} />
+    <span class="pick__body">
+      <span class="pick__title">{{ band.label }}</span>
+      <span class="pick__hint">{{ band.evidence_kinds[:3] | map('replace', '_', ' ') | join(' · ') }}</span>
+    </span>
+  </label>
+  {% endfor %}
+</div>
+{% endblock %}

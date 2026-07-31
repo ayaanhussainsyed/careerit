@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Consent · CareerIT{% endblock %}
+
+{% block body %}
+<div class="shell">
+  {% with active = 'sources' %}{% include "_nav.html" %}{% endwith %}
+
+  <main class="page page--narrow">
+    <a class="backlink" href="{{ url_for('sources.index') }}">&larr; Sources</a>
+
+    <h1 class="page__title">What you've allowed</h1>
+    <p class="lede">Withdrawing adds a line rather than erasing one.</p>
+
+    {% if events %}
+      <ul class="ledger">
+        {% for e in events %}
+        <li class="ledger__row ledger__row--{{ e.action }}">
+          <span class="ledger__when">{{ e.at.strftime('%d %b %Y, %H:%M') }}</span>
+          <span class="ledger__action">{{ e.action }}</span>
+          <span class="ledger__source">{{ e.source_label }}</span>
+          <p class="ledger__purpose">{{ e.purpose }}</p>
+          <div class="ledger__meta">
+            <span class="chip chip--quiet">by {{ e.actor }}</span>
+            {% if e.scopes %}<span class="chip chip--quiet">{{ e.scopes|join(', ') }}</span>{% endif %}
+            {% if e.guardian_email %}
+              <span class="chip">guardian {{ e.guardian_email }}</span>
+              {% if e.guardian_verified_at %}
+                <span class="chip">verified {{ e.guardian_verified_at.strftime('%d %b') }}</span>
+              {% endif %}
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="lede">Nothing granted yet.</p>
+    {% endif %}
+
+    <p class="hint-line">Tokens are used once and never stored.</p>
+  </main>
+</div>
+{% endblock %}

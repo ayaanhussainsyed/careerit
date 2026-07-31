@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CareerIT — the Graph-RAG profile engine</title>
+  <meta
+    name="description"
+    content="Your career as a knowledge graph, not a text file. CareerIT reads your repos, documents and notes, credits skills nobody wrote down, and tells you which of your claims a stranger could actually check."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}" />
+</head>
+<body>
+  <canvas id="grid"></canvas>
+  <div class="code-rain" aria-hidden="true"></div>
+
+  <main class="hero">
+    <div class="hero__content">
+      <h1 class="hero__title">CareerIT</h1>
+      <p class="hero__tagline">
+        Your career as a knowledge graph, not a text file. Hand it a repository,
+        a document, or just what you remember doing &mdash; it credits the skills
+        nobody wrote down, and tells you plainly which of your claims a stranger
+        could actually check.
+      </p>
+      <div class="hero__actions">
+        <a href="{{ url_for('auth.signup') }}" class="hero__cta">
+          <span class="hero__cta-label">Start your profile</span>
+          <svg
+            class="hero__cta-arrow"
+            width="26"
+            height="12"
+            viewBox="0 0 26 12"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 6H25M25 6L19.5 1M25 6L19.5 11"
+              stroke="currentColor"
+              stroke-width="1.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="hero__secondary">
+          Already have one? Log in
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+</body>
+</html>

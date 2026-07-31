@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}You · CareerIT{% endblock %}
+
+{% block body %}
+<div class="shell">
+  {% with active = 'you' %}{% include "_nav.html" %}{% endwith %}
+
+  <main class="page page--mid">
+    <h1 class="page__title">You</h1>
+    <p class="lede">{{ band.label }} &middot; {{ goal_label|lower }}</p>
+
+    {% if a.is_empty %}
+      {% set looked_at = a.artifact_stages.values() | sum %}
+      {% if looked_at %}
+        {# Read things, kept none. Saying "nothing read yet" here is a lie, and
+           it is the version of this page that made the app look broken: you
+           gave it plenty and it told you it had nothing. #}
+        <p class="lede">
+          We read {{ looked_at }} thing{{ '' if looked_at == 1 else 's' }} and
+          didn't keep any of it. That's usually us being wrong rather than you
+          &mdash; <a href="{{ url_for('sources.index') }}">see what we left out
+          and why</a>.
+        </p>
+      {% else %}
+        <p class="lede">
+          Nothing read yet. <a href="{{ url_for('sources.index') }}">Add something</a>
+          and this fills in.
+        </p>
+      {% endif %}
+    {% else %}
+
+      <section class="score">
+        <div class="score__num">{{ a.citable_count }}<span>/{{ a.evidence_total }}</span></div>
+        <div class="score__side">
+          <p class="score__label">
+            things we found about you that <strong>someone else could check</strong>
+          </p>
+          <div class="splitbar" role="img"
+               aria-label="{{ a.citable_count }} checkable, {{ a.evidence_total - a.citable_count }} on your word alone">
+            {% if a.citable_count %}
+              <span class="splitbar__ok" style="flex-grow: {{ a.citable_count }}">checkable</span>
+            {% endif %}
+            {% if a.evidence_total - a.citable_count %}
+              <span class="splitbar__weak" style="flex-grow: {{ a.evidence_total - a.citable_count }}">your word</span>
+            {% endif %}
+          </div>
+          <p class="score__meta">
+            <a href="{{ url_for('sources.index') }}">See all of it &rarr;</a>
+          </p>
+        </div>
+      </section>
+
+      {# --- what field this adds up to ------------------------------------- #}
+      {# Placed under the score and above the map on purpose: the score says how
+         much of this is checkable, and this says what it amounts to. Reading
+         them the other way round would state a conclusion before its warrant. #}
+      {% if field.role %}
+      <section class="fieldcard">
+        <div class="fieldcard__body">
+          <p class="fieldcard__label">
+            {% if field.basis == 'graph' %}
+              from the {{ field.credited }} skill{{ '' if field.credited == 1 else 's' }}
+              your graph credits you with
+            {% else %}
+              from what you told us at signup &mdash; nothing read in yet
+            {% endif %}
+          </p>
+          <h2 class="fieldcard__role">You look like a <b>{{ field.role }}</b>.</h2>
+          {% if field.topics %}
+          <p class="fieldcard__topics">
+            Centred on
+            {% for t in field.topics[:3] %}<span class="fieldcard__topic">{{ t }}</span>{% endfor %}
+          </p>
+          {% endif %}
+        </div>
+        <a class="fieldcard__cta" href="{{ url_for('you.compare') }}">
+          Compare with another profession
+          <span class="btn__arrow">&rarr;</span>
+        </a>
+      </section>
+      {% endif %}
+
+      {# --- the map ------------------------------------------------------- #}
+      <section class="block">
+        <div class="block__head">
+          <h2 class="block__title">Your map</h2>
+          <a class="block__more" href="{{ url_for('you.graph') }}">Open bigger &rarr;</a>
+        </div>
+        <p class="block__sub">
+          Everything we read, and the skills that came out of it. Drag anything;
+          hover to see what it connects to.
+        </p>
+        <div class="graph graph--inset" id="graph"
+             data-src="{{ url_for('you.graph_data') }}"></div>
+      </section>
+
+      {# --- skills --------------------------------------------------------- #}
+      <section class="block">
+        <h2 class="block__title">What you can do</h2>
+        <div class="split">
+          <div class="split__side">
+            <h3 class="split__title">You said it <span class="split__n">{{ a.direct_count }}</span></h3>
+            <p class="split__sub">Written down somewhere you gave us.</p>
+            <ul class="skills">
+              {% for m in direct %}
+              <li class="skill">
+                <a class="skill__link" href="{{ url_for('profile.why', skill_key=m.skill_key) }}">
+                  <span class="skill__bar"><span style="width: {{ (m.mastery * 100)|round|int }}%"></span></span>
+                  <span class="skill__label">{{ m.label }}</span>
+                </a>
+              </li>
+              {% else %}<li class="skill skill--none">none yet</li>{% endfor %}
+            </ul>
+          </div>
+          <div class="split__side split__side--accent">
+            <h3 class="split__title">We worked it out <span class="split__n">{{ a.inferred_count }}</span></h3>
+            <p class="split__sub">These words appear nowhere you gave us.</p>
+            <ul class="skills">
+              {% for m in inferred %}
+              <li class="skill">
+                <a class="skill__link" href="{{ url_for('profile.why', skill_key=m.skill_key) }}">
+                  <span class="skill__bar skill__bar--inferred"><span style="width: {{ (m.mastery * 100)|round|int }}%"></span></span>
+                  <span class="skill__label">{{ m.label }}</span>
+                </a>
+              </li>
+              {% else %}<li class="skill skill--none">nothing yet</li>{% endfor %}
+            </ul>
+          </div>
+        </div>
+        <p class="hint-line">Tap any skill to see where it came from.</p>
+      </section>
+
+      {% if a.recommendations %}
+      <section class="block">
+        <h2 class="block__title">Worth adding next</h2>
+        <div class="deck">
+          {% for rec in a.recommendations[:2] %}
+          <a class="tile" href="{{ url_for('sources.connect', kind=rec.source.kind) }}">
+            <span class="tile__name">{{ rec.source.label }}</span>
+            <span class="tile__blurb">{{ rec.reason }}</span>
+            <span class="tile__foot"><span></span><span class="btn__arrow">&rarr;</span></span>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    {% endif %}
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/force-graph.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/graph.js') }}"></script>
+{% endblock %}

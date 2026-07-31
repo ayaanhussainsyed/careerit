@@ -1,0 +1,33 @@
+{# The derivation canvas. Included by the Inference tab and by the profession
+   comparison; `app/static/js/tree.js` binds to whichever one it is handed.
+
+   Everything the script needs is addressed by `data-tree="…"` and looked up
+   WITHIN the canvas, not by id. Two of these can then sit on one page without
+   the second silently driving the first's `<g id="tree-nodes">`. #}
+<div class="inf__tree-canvas" id="{{ id | default('tree-canvas') }}">
+  <svg xmlns="http://www.w3.org/2000/svg" aria-label="{{ label | default('Derivation tree') }}">
+    <defs>
+      {# The hatch is the design system's mark for "computed, not observed".
+         Reused here so an inferred node reads the same as an inferred skill bar
+         on the You page.
+
+         The id stays fixed rather than being suffixed per canvas, because the
+         stylesheet names it: `.tnode--inferred .tnode__box { fill: url(#tree-hatch) }`.
+         Two canvases on one page would declare it twice, and SVG resolves a
+         duplicate id to the first — which is byte-identical here, so it costs
+         nothing. A unique id per canvas would cost the hatch entirely. #}
+      <pattern id="tree-hatch" width="6" height="6" patternUnits="userSpaceOnUse"
+               patternTransform="rotate(135)">
+        <rect width="6" height="6" fill="#0e0e0e"></rect>
+        <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,.42)" stroke-width="2"></line>
+      </pattern>
+    </defs>
+    <g data-tree="viewport">
+      <g data-tree="edges"></g>
+      <g data-tree="nodes"></g>
+    </g>
+  </svg>
+  <div class="inf__tree-empty" data-tree="empty">
+    <span>{{ empty | default('ask something and the derivation draws itself here') }}</span>
+  </div>
+</div>

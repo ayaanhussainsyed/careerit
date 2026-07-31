@@ -1,0 +1,15 @@
+{# How strongly something is backed up, in words.
+
+   This used to be a letter — A, B, C, D — which is precise, meaningless to
+   anyone who has not read the schema, and put a decoder ring between the user
+   and their own profile. The four levels are still what the database stores
+   and what the résumé compiler will refuse on; they are simply not the user's
+   problem. `tier` is 'a'|'b'|'c'|'d'. #}
+{%- set says = {
+  'a': ('Anyone can check this', 'ok'),
+  'b': ('Someone vouched for this', 'ok'),
+  'c': ('The file backs this up', 'ok'),
+  'd': ('Just your word', 'weak'),
+} -%}
+{%- set said = says.get(tier, ('Not checked yet', 'weak')) -%}
+<span class="proof proof--{{ said[1] }}">{{ said[0] }}</span>

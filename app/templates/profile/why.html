@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.label or skill_key }} · CareerIT{% endblock %}
+
+{% block body %}
+<div class="shell">
+  {% with active = 'you' %}{% include "_nav.html" %}{% endwith %}
+
+  <main class="page page--narrow">
+    <a class="backlink" href="{{ url_for('you.index') }}">&larr; You</a>
+    <h1 class="page__title">{{ meta.label or skill_key }}</h1>
+
+    {% if mastery and mastery.is_inferred %}
+      <p class="lede">
+        You never wrote this down. We worked it out from
+        {{ mastery.nearest_hop }} step{{ '' if mastery.nearest_hop == 1 else 's' }}
+        of reasoning, starting from what you did write.
+      </p>
+    {% elif mastery %}
+      <p class="lede">This one you said outright.</p>
+    {% else %}
+      <p class="lede">Nothing you've given us supports this yet.</p>
+    {% endif %}
+
+    {% if direct %}
+    <section class="block">
+      <h2 class="block__title">You said it here</h2>
+      <ul class="trace">
+        {% for row in direct %}
+        <li class="trace__item">
+          <p class="trace__claim">{{ row.claim }}</p>
+          <div class="ev__foot">
+            {% with tier = row.tier %}{% include "_proof.html" %}{% endwith %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if indirect %}
+    <section class="block">
+      <h2 class="block__title">And this is how we got there</h2>
+      <p class="block__sub">
+        Each of these shows something else, and that something else can't be true
+        without this. Every one of those steps was written down and reviewed
+        before it went in.
+      </p>
+      <ul class="trace">
+        {% for row in indirect %}
+        <li class="trace__item trace__item--inferred">
+          <p class="trace__claim">{{ row.claim }}</p>
+          <div class="ev__foot">
+            {% with tier = row.tier %}{% include "_proof.html" %}{% endwith %}
+            <span class="trace__hops">
+              {{ row.via_hops }} step{{ '' if row.via_hops == 1 else 's' }} from here
+            </span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if not direct and not indirect %}
+      <p class="hint-line">
+        If you expected this, the thing behind it may be one nobody can check.
+        Those show on your profile but don't count toward what you can do &mdash;
+        otherwise anyone could get better at things by typing.
+      </p>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

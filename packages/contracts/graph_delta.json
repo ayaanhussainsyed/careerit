@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "careerit/graph_delta.json",
+  "title": "GraphDelta",
+  "description": "The only thing commit_delta() accepts, and therefore the only way anything enters the graph. Nodes are addressed by their canonical key so a delta is idempotent: applying it twice writes nothing the second time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["actor", "nodes", "edges"],
+  "properties": {
+    "actor": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "description": "Who produced this delta: 'ingest:github', 'ingest:upload', 'ontology:v1', 'verifier', 'cli'. Recorded in graph_audit so every fact traces to its origin."
+    },
+    "request_id": {
+      "type": ["string", "null"],
+      "description": "The Anthropic/OpenAI request id, when a model was involved. Links a graph row back to the exact API call that produced it."
+    },
+    "nodes": {
+      "type": "array",
+      "maxItems": 2000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "key", "props"],
+        "properties": {
+          "kind": {
+            "enum": [
+              "person", "profile", "project", "artifact", "evidence",
+              "skill", "skill_cluster", "competency", "concept",
+              "role", "role_archetype", "company", "requirement",
+              "gap", "spec", "build", "verification", "resume_snapshot",
+              "market_signal", "institution", "course", "credential"
+            ]
+          },
+          "key": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "props": { "type": "object" },
+          "tier": {
+            "enum": ["a", "b", "c", "d", null],
+            "description": "Evidence tier. Only valid on evidence nodes; the database enforces that too."
+          },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "embed_text": {
+            "type": ["string", "null"],
+            "description": "Text to embed. Absent means no vector for this node — skills and clusters get one, structural nodes like builds do not."
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 8000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src", "dst", "rel"],
+        "properties": {
+          "src": {
+            "type": "string",
+            "description": "Source node key. Resolved within this delta or against existing rows; an unresolvable key aborts the whole delta."
+          },
+          "dst": { "type": "string" },
+          "rel": {
+            "enum": [
+              "evidences", "demonstrates", "extracted_from", "implies", "prereq_of",
+              "member_of", "requires", "instance_of", "posted_by", "targets",
+              "has_gap", "gap_on", "closes", "attempts", "produced", "graded_by",
+              "cites", "observed_in", "authored", "attests", "enrolled_in", "earned"
+            ]
+          },
+          "weight": { "type": "number", "minimum": 0, "maximum": 1 },
+          "props": { "type": "object" }
+        }
+      }
+    },
+    "close_keys": {
+      "type": "array",
+      "maxItems": 2000,
+      "description": "Node keys to retire by setting valid_to = now(). Bitemporal: nothing is ever deleted, so a resume can still be regenerated as of any past date.",
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{{ source.label }} · CareerIT{% endblock %}
+
+{% block body %}
+<div class="shell">
+  {% with active = 'sources' %}{% include "_nav.html" %}{% endwith %}
+
+  <main class="page page--narrow">
+    <a class="backlink" href="{{ url_for('sources.index') }}">&larr; Sources</a>
+
+    <h1 class="page__title">{{ source.label }}</h1>
+    <p class="lede">{{ blurb }}</p>
+
+    {# They named a platform we have no integration with. Every one of these is
+       obliged to hand them their own data, so the answer is the address that
+       does it — not a waiting list. #}
+    {% if hint %}
+    <div class="hint-card">
+      {% if hint.url %}
+        <p class="hint-card__lead">Getting your {{ hint.label }} data:</p>
+        <a class="hint-card__link" href="{{ hint.url }}" target="_blank" rel="noopener noreferrer">
+          {{ hint.label }} export page &nearr;
+        </a>
+        <p class="hint-card__note">
+          Request the archive, then drop the .zip in below. It usually arrives by
+          email within a day.
+        </p>
+      {% else %}
+        <p class="hint-card__lead">{{ hint.asked }}</p>
+        <p class="hint-card__note">
+          We don't know that one's export page, but almost every platform has to
+          have one — look for "download your data" or "privacy" in its settings.
+          Whatever it sends back, drop the file in below.
+        </p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <form method="post" class="ask__form"
+          {% if source.access.value == 'upload' %}enctype="multipart/form-data"{% endif %}>
+
+      {# ---------------- notes ---------------- #}
+      {% if source.kind == 'notes' %}
+        <div class="field">
+          <label class="field__label" for="text">What did you do?</label>
+          <textarea class="input input--area" id="text" name="text" rows="14" required
+placeholder="One piece of work. What the situation was, what you decided, what you actually did.
+
+Write it how you'd tell a friend — not like a résumé."></textarea>
+          <span class="field-hint">200 characters or more.</span>
+        </div>
+
+      {# ---------------- a document ---------------- #}
+      {% elif source.kind in ('document_upload', 'resume_upload') %}
+        <div class="field">
+          <label class="field__label" for="files">Choose files</label>
+          <input class="input input--file" id="files" name="files" type="file" multiple required
+                 accept=".txt,.md,.markdown,.rst,.csv,.tsv,.json,.pdf,.docx,.pptx,.xlsx,.ipynb,.html,.tex,.yaml,.yml,.py,.js,.ts,.java,.go,.rb,.sql" />
+          <span class="field-hint">Word, PowerPoint, Excel, PDF, notebooks, text. Up to 40 MB.</span>
+        </div>
+        <p class="hint-line">
+          Word and PowerPoint files carry their own edit history. If a file was
+          worked on over days, or by more than one person, that counts for more
+          than one written in a single sitting.
+        </p>
+
+      {# ---------------- export archives ---------------- #}
+      {% elif source.kind in ('linkedin_export', 'archive_upload', 'social_export') %}
+        <div class="field">
+          <label class="field__label" for="files">Choose your export</label>
+          <input class="input input--file" id="files" name="files" type="file" multiple required
+                 accept=".zip" />
+          <span class="field-hint">The .zip as it arrived. No need to unpack it.</span>
+        </div>
+
+        {% if source.kind == 'linkedin_export' %}
+        <p class="hint-line">
+          LinkedIn &rarr; Settings &amp; Privacy &rarr; Data Privacy &rarr;
+          <strong>Get a copy of your data</strong>. Arrives by email in about ten minutes.
+        </p>
+        <details class="aside">
+          <summary>What gets read</summary>
+          <p>
+            Your jobs, projects, honours, publications, volunteering,
+            certifications and education. Those are all things you typed, so they
+            count as your word. Recommendations other people wrote about you
+            count for more.
+          </p>
+          <p>
+            <strong>Never read:</strong> your connections, contacts, invitations
+            and messages. That's other people's data, and none of it says
+            anything about you.
+          </p>
+        </details>
+        {% elif source.kind == 'social_export' %}
+        <p class="hint-line">
+          Your own archive from Instagram, X, TikTok or Reddit. It's the only way
+          to reach a private account &mdash; no platform will let an app read one,
+          even with your permission. Captions and bios are things you wrote, so
+          they add colour rather than proof.
+        </p>
+        {% else %}
+        <p class="hint-line">
+          Any platform that gives you an export. Every readable document inside
+          gets read.
+        </p>
+        {% endif %}
+
+      {# ---------------- a website ---------------- #}
+      {% elif source.kind == 'personal_site' %}
+        <div class="field">
+          <label class="field__label" for="url">Address</label>
+          <input class="input" id="url" name="url" type="text" required autofocus
+                 placeholder="yourname.com" autocapitalize="off"
+                 autocorrect="off" spellcheck="false" />
+          <span class="field-hint">
+            We read that page, then follow up to seven of its own links &mdash;
+            about, work, projects, writing.
+          </span>
+        </div>
+        <details class="aside">
+          <summary>What gets read</summary>
+          <p>
+            Visible text only, from your site and nowhere else. We don't follow
+            links off your domain, and we stop one level in — this reads a site,
+            it doesn't crawl one.
+          </p>
+          <p>
+            Publishing under your own name where anyone can look counts for
+            something. It's still you writing about yourself, so it stops short
+            of a commit.
+          </p>
+        </details>
+
+      {# ---------------- github ---------------- #}
+      {% elif source.kind == 'github' %}
+        <div class="field">
+          <label class="field__label" for="username">GitHub username</label>
+          <input class="input" id="username" name="username" type="text" required
+                 placeholder="the name in github.com/…" autocapitalize="off"
+                 autocorrect="off" spellcheck="false" autofocus />
+        </div>
+        <div class="field">
+          <label class="field__label" for="token">Access token <span class="field__opt">optional</span></label>
+          <input class="input" id="token" name="token" type="password"
+                 placeholder="reads more repositories" autocomplete="off" />
+          <span class="field-hint">Used once, never stored. Without it we read about 12 repositories.</span>
+        </div>
+        <details class="aside">
+          <summary>What gets read</summary>
+          <p>
+            Your repository list, each one's languages and contributor counts, and
+            for the ones we keep, the README and file list. Not your source code.
+          </p>
+        </details>
+      {% endif %}
+
+      {# ---------------- consent ---------------- #}
+      <label class="agree">
+        <input type="checkbox" name="consent" value="1" required />
+        <span>Read {{ source.label }} to build my profile</span>
+      </label>
+
+      {% if source.requires_guardian and is_minor %}
+      <div class="field">
+        <label class="field__label" for="guardian_email">Parent or guardian's email</label>
+        <input class="input" id="guardian_email" name="guardian_email" type="email" required />
+      </div>
+      {% endif %}
+
+      <button class="btn btn--primary btn--submit" type="submit">
+        Read it <span class="btn__arrow">&rarr;</span>
+      </button>
+    </form>
+  </main>
+</div>
+{% endblock %}

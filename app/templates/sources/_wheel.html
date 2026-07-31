@@ -1,0 +1,67 @@
+{# Everything you've connected, and everything you could. One picture instead
+   of a list, so "what have I actually given it" is answered by looking. #}
+<div class="wheel">
+  <svg viewBox="0 0 {{ wheel_w }} {{ wheel_h }}" class="wheel__svg" role="img"
+       aria-label="{{ spokes | selectattr('connected') | list | length }} of {{ spokes|length }} sources added">
+    <g class="wheel__spokes">
+      {% for s in spokes %}
+        <line x1="{{ wheel_w / 2 }}" y1="{{ wheel_h / 2 }}" x2="{{ s.x }}" y2="{{ s.y }}"
+              class="wheel__spoke {% if s.connected %}is-on{% endif %}" />
+      {% endfor %}
+    </g>
+
+    <circle cx="{{ wheel_w / 2 }}" cy="{{ wheel_h / 2 }}" r="15" class="wheel__hub" />
+    <text x="{{ wheel_w / 2 }}" y="{{ wheel_h / 2 + 34 }}" class="wheel__hublabel">you</text>
+
+    {% for s in spokes %}
+      <a href="{{ url_for('sources.connect', kind=s.kind) }}" class="wheel__node">
+        <circle cx="{{ s.x }}" cy="{{ s.y }}" r="{{ s.r }}"
+                class="wheel__dot {% if s.connected %}is-on{% endif %}" />
+        {% if s.connected and s.found %}
+          <text x="{{ s.x }}" y="{{ s.y + 4 }}" class="wheel__count">{{ s.found }}</text>
+        {% endif %}
+        <text x="{{ s.x }}" y="{{ s.label_y }}" text-anchor="{{ s.label_anchor }}"
+              class="wheel__label {% if s.connected %}is-on{% endif %}">{{ s.label }}</text>
+      </a>
+    {% endfor %}
+  </svg>
+  <p class="wheel__note">
+    Filled in means you've added it; the number is how much came from it.
+  </p>
+</div>
+
+{# The diagram shows what you have. This is how you add more.
+   A picture is a poor affordance for the primary action on the page — the
+   circles are links, but nobody clicks a diagram to make something happen. #}
+<div class="addrow">
+  {% for s in spokes %}
+    <a class="add {% if s.connected %}is-on{% endif %}"
+       href="{{ url_for('sources.connect', kind=s.kind) }}">
+      <span class="add__label">{{ s.label }}</span>
+      <span class="add__act">{{ "Add more" if s.connected else "Add" }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+{# Two things a person wants next and previously had nowhere to ask for: keep
+   what's here current, and reach something that isn't listed. #}
+<div class="keepup">
+  {% if live %}
+  <form class="keepup__refresh" method="post" action="{{ url_for('sources.refresh') }}">
+    <button class="btn btn--ghost" type="submit">Check for anything new</button>
+    <span class="keepup__note">
+      Re-reads {{ live_labels | join(' and ') }}. Nothing that hasn't changed is read twice.
+    </span>
+  </form>
+  {% endif %}
+
+  <form class="keepup__ask" method="post" action="{{ url_for('sources.anything') }}">
+    <label class="keepup__label" for="platform">Somewhere else you spend your time?</label>
+    <div class="keepup__row">
+      <input class="input" id="platform" name="platform" type="text"
+             placeholder="Instagram, Strava, Discord, anything"
+             autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <button class="btn btn--ghost" type="submit">Show me how</button>
+    </div>
+  </form>
+</div>

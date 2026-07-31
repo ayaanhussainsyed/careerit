@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Reading {{ source.label }} · CareerIT{% endblock %}
+
+{% block body %}
+<div class="shell">
+  {% with active = 'sources' %}{% include "_nav.html" %}{% endwith %}
+
+  <main class="page page--narrow" id="run" data-status-url="{{ url_for('sources.run_status', run_id=run.id) }}">
+    <a class="backlink" href="{{ url_for('sources.index') }}">&larr; Sources</a>
+
+    <div class="run__head">
+      <div>
+        <h1 class="page__title" id="run-title">Reading {{ source.label }}</h1>
+      </div>
+      <span class="state state--{{ run.state }}" id="run-state">{{ run.state }}</span>
+    </div>
+
+    <p class="lede" id="run-lede">Narrowing down to what's worth keeping.</p>
+
+    <p class="error-line" id="run-error" hidden></p>
+
+    {# --- the funnel ---------------------------------------------------------
+       Each stage's bar width is its share of what entered the funnel, so the
+       narrowing is literal rather than decorative. #}
+    <ol class="funnel" id="funnel">
+      {% for key, label, blurb in [
+           ('enumerate', 'Found', 'everything there'),
+           ('filter', 'Filtered', 'dropped the obvious no'),
+           ('relevance', 'Yours?', 'left out what is not about you'),
+           ('triage', 'Chose', 'what looked worth reading'),
+           ('extract', 'Read', 'one at a time')] %}
+        {% set st = (stages | selectattr('stage', 'equalto', key) | list | first) %}
+        <li class="stage {% if st %}is-done{% else %}is-waiting{% endif %}" data-stage="{{ key }}">
+          <div class="stage__head">
+            <span class="stage__n">{{ loop.index }}</span>
+            <span class="stage__label">{{ label }}</span>
+            <span class="stage__blurb">{{ blurb }}</span>
+            <span class="stage__count">
+              {% if st %}{{ st.items_in }} &rarr; {{ st.items_out }}{% else %}&mdash;{% endif %}
+            </span>
+          </div>
+          <div class="stage__bar">
+            <span class="stage__fill" style="width: {{ 100 if st and st.items_out else 0 }}%"></span>
+          </div>
+          <div class="stage__meta">
+            {% if st %}
+              {% if st.dropped %}<span class="chip">{{ st.dropped }} dropped</span>{% endif %}
+              {% for reason, n in (st.drops or {}).items() %}
+                <span class="chip chip--quiet">{{ n }} {{ reason|replace('_', ' ') }}</span>
+              {% endfor %}
+
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+
+    {# --- result ----------------------------------------------------------- #}
+    <section class="block" id="run-result" {% if run.state not in ('done',) %}hidden{% endif %}>
+      <h2 class="block__title">Done</h2>
+      <p class="result-line">
+        Read <strong id="result-artifacts">{{ (run.stats or {}).get('artifacts', 0) }}</strong> thing(s),
+        found <strong id="result-evidence">{{ (run.stats or {}).get('evidence', 0) }}</strong>,
+        picked up <strong id="result-skills">{{ ((run.stats or {}).get('skills') or [])|length }}</strong> skill(s)
+      </p>
+      <div class="cta-row">
+        <a class="btn btn--primary" href="{{ url_for('you.index') }}">
+          See what changed <span class="btn__arrow">&rarr;</span>
+        </a>
+        <a class="btn btn--ghost" href="{{ url_for('sources.index') }}">Add another</a>
+      </div>
+    </section>
+
+    <section class="block" id="run-notes" {% if not (run.stats or {}).get('notes') %}hidden{% endif %}>
+      <h2 class="block__title">Worth knowing</h2>
+      <ul class="notelist" id="notelist">
+        {% for note in (run.stats or {}).get('notes', []) %}
+          <li>{{ note }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/run.js') }}"></script>
+{% endblock %}

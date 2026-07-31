@@ -1,0 +1,20 @@
+# Secrets / local env
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# graphify knowledge-graph output — regenerable build artifact
+graphify-out/

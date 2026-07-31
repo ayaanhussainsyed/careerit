@@ -1,0 +1,30 @@
+{% extends "onboarding/_shell.html" %}
+{% set heading = "Two optional details" %}
+{% set sub = "Only used to work out whose permission is needed before reading anything." %}
+{% set back = url_for('onboarding.step', name='goal') %}
+{% set cta = "Finish" %}
+
+{% block question %}
+<div class="field-row">
+  <div class="field">
+    <label class="field__label" for="birth_year">Birth year</label>
+    <input class="input" id="birth_year" name="birth_year" type="number"
+           min="1920" max="2030" inputmode="numeric" placeholder="1998"
+           value="{{ profile.birth_year if profile and profile.birth_year else '' }}" />
+    <span class="field-hint">The year only, never a full date.</span>
+  </div>
+  <div class="field">
+    <label class="field__label" for="jurisdiction">Country</label>
+    <select class="input" id="jurisdiction" name="jurisdiction">
+      {% for code, label in countries %}
+        <option value="{{ code }}">{{ label }}</option>
+      {% endfor %}
+    </select>
+    <span class="field-hint">Consent ages differ by country.</span>
+  </div>
+</div>
+{% endblock %}
+
+{% block skip %}
+<button class="ask__skip" type="submit" name="skip" value="1">Skip</button>
+{% endblock %}

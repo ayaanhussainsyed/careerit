@@ -1,0 +1,26 @@
+{% extends "onboarding/_shell.html" %}
+{% set heading = "Anything else worth knowing?" %}
+{% set sub = "Side projects, volunteering, things you taught yourself. Anything." %}
+{% set back = url_for('onboarding.step', name='connect') %}
+{% set cta = "Finish" %}
+
+{% block question %}
+{% if runs %}
+<div class="reading">
+  <span class="reading__dot" aria-hidden="true"></span>
+  Reading {{ runs | map(attribute='label') | join(' and ') }} while you type.
+</div>
+{% endif %}
+
+<div class="field">
+  <label class="field__label" for="text">In your own words</label>
+  <textarea class="input input--area" id="text" name="text" rows="10"
+placeholder="Anything that says something about what you can do — it doesn't have to be work.
+
+If it turns out not to be about you, we'll leave it out and say so."></textarea>
+</div>
+{% endblock %}
+
+{% block skip %}
+<button class="ask__skip" type="submit" name="skip" value="1">Skip</button>
+{% endblock %}

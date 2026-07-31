@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block title %}Inference · CareerIT{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/infer.css') }}" />
+{% endblock %}
+
+{% block body_class %}body--fixed{% endblock %}
+
+{% block body %}
+<div class="shell shell--tall">
+  {% with active = 'infer' %}{% include "_nav.html" %}{% endwith %}
+
+  <div class="inf"
+       id="inf"
+       data-ask-url="{{ url_for('infer.ask') }}"
+       data-threads-url="{{ url_for('infer.threads') }}"
+       data-attach-url="{{ url_for('infer.attach') }}"
+       data-name="{{ display_name }}"
+       data-modes='{{ modes | tojson }}'
+       data-starters='{{ starters | tojson }}'>
+
+    {# --- left: the derivation --------------------------------------------- #}
+    <aside class="inf__tree" id="inf-tree">
+      <header class="inf__tree-head">
+        <span class="inf__tree-title">// derivation</span>
+        <span class="grow"></span>
+        <button id="tree-out" class="inf__tree-btn" type="button" title="Zoom out">−</button>
+        <button id="tree-in" class="inf__tree-btn" type="button" title="Zoom in">+</button>
+        <button id="tree-fit" class="inf__tree-btn" type="button" title="Fit to view">fit</button>
+        {# A big derivation does not fit a 30vw column at a size anyone can
+           read. Rather than shrinking it into a thumbnail, give it the room —
+           half the window, or all of it. #}
+        <button id="tree-wide" class="inf__tree-btn" type="button"
+                title="Give the derivation half the window" aria-pressed="false">⤢</button>
+        <button id="tree-full" class="inf__tree-btn" type="button"
+                title="Full screen (Esc to leave)" aria-pressed="false">⛶</button>
+        <button id="tree-replay" class="inf__tree-btn" type="button" title="Play the traversal again">↻</button>
+      </header>
+
+      {% include "_tree.html" %}
+
+      <footer class="inf__tree-foot">
+        <div class="inf__legend">
+          <span class="lg"><i class="lg__solid"></i>descends into</span>
+          <span class="lg"><i class="lg__dash"></i>and also</span>
+          <span class="lg"><i class="lg__hatch"></i>inferred</span>
+          <span class="lg"><i class="lg__cut"></i>refused</span>
+        </div>
+        <div class="inf__tree-note" id="tree-note"></div>
+      </footer>
+    </aside>
+
+    {# --- the split ---------------------------------------------------------
+       A real grid column rather than something absolutely positioned over the
+       border: a 6px column that reserves its own space cannot overlap either
+       panel, so there is no stacking order to get wrong and no invisible strip
+       swallowing clicks meant for the panel underneath. It draws the hairline
+       the tree used to own. #}
+    <div class="inf__grip" id="inf-grip" role="separator" tabindex="0"
+         aria-orientation="vertical" aria-label="Resize the derivation panel"
+         aria-valuemin="0" aria-valuemax="100"
+         title="Drag to resize · ← → to nudge · double-click to reset"></div>
+
+    {# --- right: the conversation -----------------------------------------
+       Second in the source as well as second on screen. Ordering the grid with
+       `order` and leaving the DOM alone would have been fewer lines and would
+       have put keyboard focus through the panels in the opposite order to the
+       one the eye reads them in — the exact mismatch WCAG 2.4.3 is about. #}
+    <section class="inf__main">
+      <header class="inf__head">
+        <span class="inf__title">inference</span>
+        <span class="inf__sub" id="inf-headsub">/ your graph, questioned</span>
+        <span class="grow"></span>
+        <span id="inf-intent" class="inf__chip" hidden></span>
+        <span id="inf-verdict" class="inf__chip" hidden></span>
+
+        {# The threads rail became this. A column of past titles cost 208px of
+           permanent width to answer a question — "what else have I asked?" —
+           that is asked occasionally and read for two seconds. A menu costs
+           nothing until it is opened, and losing the ability to reach an old
+           conversation entirely would have been a real loss, not a saving. #}
+        <div class="threads" id="threads">
+          <button class="threads__btn" id="threads-btn" type="button"
+                  aria-haspopup="listbox" aria-expanded="false">
+            <span id="threads-count">{{ threads | length }}</span> threads
+            <span class="threads__caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="threads__menu" id="threads-menu" role="listbox" hidden>
+            <button class="threads__new" id="inf-new" type="button">＋ new thread</button>
+            <div id="inf-threads" class="threads__list">
+              {% for t in threads %}
+                <button class="inf__thread" type="button" data-thread="{{ t.id }}">
+                  <span class="inf__thread-title">{{ t.title }}</span>
+                  <span class="inf__thread-meta">{{ t.messages }}</span>
+                </button>
+              {% else %}
+                <div class="inf__threads-empty">nothing asked yet</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div id="inf-stream" class="inf__stream">
+        <div class="inf__hero" id="inf-hero">
+          <h1 class="inf__hero-title" id="inf-hero-title">What can you actually prove?</h1>
+          <p class="inf__hero-sub" id="inf-hero-sub">
+            Ask your own graph. Every answer is built from evidence you gave us,
+            cites the exact claim it came from, and refuses to credit anything
+            that sits too many inferences away from something real.
+          </p>
+          {# Rendered server-side for the default mode, and replaced by the
+             script when the mode changes. Not left empty for the script to
+             fill: this page is meant to work with the script absent, and a hero
+             whose only affordance is JavaScript-only breaks that. #}
+          <div class="inf__hero-chips" id="inf-hero-chips">
+            {% for s in starters['auto'] %}
+              <button class="inf__hero-chip" type="button" data-q="{{ s.q }}">{{ s.label }}</button>
+            {% endfor %}
+          </div>
+          <p class="inf__hero-hint">
+            <b>hybrid retrieval</b> — your question is rewritten before it touches
+            the index, searched by meaning, by term and by trigram, fused by rank,
+            then reread against what you asked. Nothing is shown until it has been
+            checked against the graph it claims to come from.
+          </p>
+        </div>
+      </div>
+
+      <footer class="inf__composer">
+        <div class="inf__composer-inner">
+          {# The progress ticker used to live here. It moved into the message
+             itself, where the eye already is and where the gap it fills
+             actually is — and having both would have put two moving things on
+             screen, which the design system spends a paragraph forbidding. #}
+          <div class="inf__inputbox">
+            {# Attached documents. Context for the turn — never evidence, and the
+               chip says so on hover. #}
+            <div class="inf__docs" id="inf-docs" hidden></div>
+
+            <textarea id="inf-input" class="inf__input" rows="1"
+              placeholder="Ask what you can prove…  (⏎ to send, ⇧⏎ for a new line)"
+              maxlength="1000"></textarea>
+
+            <div class="inf__inputrow">
+              {# --- mode picker ------------------------------------------- #}
+              <div class="modepick" id="modepick">
+                <button class="modepick__btn" id="modepick-btn" type="button"
+                        aria-haspopup="listbox" aria-expanded="false">
+                  <span class="modepick__dot" aria-hidden="true"></span>
+                  <span class="modepick__label" id="modepick-label">Auto</span>
+                  <span class="modepick__caret" aria-hidden="true">▴</span>
+                </button>
+                <div class="modepick__menu" id="modepick-menu" role="listbox" hidden>
+                  {% for m in modes %}
+                    <button class="modepick__item{% if not m.available %} is-soon{% endif %}"
+                            type="button" role="option"
+                            data-mode="{{ m.value }}"
+                            {% if not m.available %}data-soon="1"{% endif %}>
+                      <span class="modepick__item-head">
+                        <span class="modepick__item-label">{{ m.label }}</span>
+                        {% if m.available %}
+                          <span class="modepick__item-tag">{{ m.tagline }}</span>
+                        {% else %}
+                          <span class="modepick__item-tag modepick__item-tag--soon">soon</span>
+                        {% endif %}
+                      </span>
+                      <span class="modepick__item-blurb">{{ m.blurb }}</span>
+                    </button>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <button id="inf-attach" class="inf__iconbtn" type="button"
+                      title="Attach a document — read for this conversation, never added to your graph">
+                <span aria-hidden="true">⎘</span>
+                <span class="visually-hidden">Attach a document</span>
+              </button>
+              <input id="inf-file" class="visually-hidden" type="file" multiple
+                     accept=".pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,.json,.html,.ipynb,.rtf" />
+
+              <span class="grow"></span>
+              <span class="inf__hint" id="inf-hint">answers cite the evidence behind them</span>
+              <button id="inf-send" class="inf__send" type="button" title="Send (⏎)">↑</button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tree.js') }}"></script>
+<script src="{{ url_for('static', filename='js/infer.js') }}"></script>
+{% endblock %}

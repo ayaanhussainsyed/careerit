@@ -1,0 +1,43 @@
+{% extends "onboarding/_shell.html" %}
+{% set heading = "Show us something you did" %}
+{% set sub = "One thing is enough. A résumé works if nothing else comes to mind." %}
+{% set back = url_for('onboarding.step', name='about') %}
+{% set cta = "Read it" %}
+
+{% block question %}
+<div class="field">
+  <label class="field__label" for="files">Upload</label>
+  <input class="input input--file" id="files" name="files" type="file" multiple
+         accept=".pdf,.docx,.doc,.txt,.md,.pptx,.xlsx,.ipynb,.csv,.zip,.rtf,.odt" />
+  <span class="field-hint">
+    Résumé, a report, a project write-up, a deck &mdash; or an export .zip from
+    LinkedIn, Google or anywhere else.
+  </span>
+</div>
+
+<div class="orline"><span>or as well as</span></div>
+
+<div class="field-row">
+  <div class="field">
+    <label class="field__label" for="username">GitHub username</label>
+    <input class="input" id="username" name="username" type="text"
+           placeholder="optional" autocapitalize="off" autocorrect="off" spellcheck="false" />
+  </div>
+  <div class="field">
+    <label class="field__label" for="url">Your website</label>
+    <input class="input" id="url" name="url" type="text"
+           placeholder="optional" autocapitalize="off" autocorrect="off" spellcheck="false" />
+  </div>
+</div>
+
+<div class="field">
+  <label class="field__label" for="text">Just tell us</label>
+  <textarea class="input input--area input--short" id="text" name="text" rows="6"
+placeholder="One thing you did. What the situation was, what you decided, what you actually did."></textarea>
+</div>
+
+<label class="agree">
+  <input type="checkbox" name="consent" value="1" required />
+  <span>Read what I've added to build my profile</span>
+</label>
+{% endblock %}

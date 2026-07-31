@@ -1,0 +1,25 @@
+{# Three tabs. Who you are, where it came from, and what it all adds up to. #}
+<header class="nav">
+  <a class="wordmark" href="{{ url_for('you.index') }}">CareerIT</a>
+
+  <nav class="nav__links" aria-label="Main">
+    <a href="{{ url_for('you.index') }}"
+       class="nav__link {% if active == 'you' %}is-active{% endif %}">You</a>
+    <a href="{{ url_for('sources.index') }}"
+       class="nav__link {% if active == 'sources' %}is-active{% endif %}">Sources</a>
+    <a href="{{ url_for('infer.index') }}"
+       class="nav__link {% if active == 'infer' %}is-active{% endif %}">Inference</a>
+  </nav>
+
+  <div class="usermenu">
+    {% if active_run %}
+      <a class="pill pill--live" href="{{ url_for('sources.run', run_id=active_run.id) }}">
+        <span class="pulse" aria-hidden="true"></span>reading
+      </a>
+    {% endif %}
+    <span class="usermenu__email">{{ current_user.email }}</span>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <button class="btn btn--ghost" type="submit">Sign out</button>
+    </form>
+  </div>
+</header>
